@@ -17,11 +17,11 @@ export const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children })
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#FAF9FD] p-4">
-        <div className="flex w-full max-w-xs flex-col items-center gap-3 rounded-lg border border-pastel-lavender-200 bg-white p-6 sm:p-8 text-center shadow-soft-lg">
+      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#FAF9FD] dark:bg-slate-950 p-4">
+        <div className="flex w-full max-w-xs flex-col items-center gap-3 rounded-lg border border-pastel-lavender-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-center shadow-soft-lg">
           <Loader2 className="h-8 w-8 animate-spin text-pastel-lavender-500" />
-          <p className="text-sm font-medium text-slate-600">Verifying agency credentials...</p>
-          <span className="font-mono text-xs text-slate-400">teams.nexusforgeagency.in</span>
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Verifying agency credentials...</p>
+          <span className="font-mono text-xs text-slate-400 dark:text-slate-500">teams.nexusforgeagency.in</span>
         </div>
       </div>
     );

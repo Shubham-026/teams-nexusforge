@@ -252,15 +252,15 @@ export const TeamManagement: React.FC = () => {
     const color = matched?.color || "slate";
     switch (color) {
       case "lavender":
-        return "bg-pastel-lavender-100 text-pastel-lavender-500 border-pastel-lavender-200";
+        return "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-400/30";
       case "peach":
-        return "bg-pastel-peach-100 text-pastel-peach-500 border-pastel-peach-200";
+        return "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30";
       case "sky":
-        return "bg-pastel-sky-100 text-pastel-sky-500 border-pastel-sky-200";
+        return "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30";
       case "mint":
-        return "bg-pastel-mint-100 text-pastel-mint-500 border-pastel-mint-200";
+        return "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30";
       default:
-        return "bg-slate-100 text-slate-600 border-slate-200";
+        return "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700";
     }
   };
 
@@ -274,14 +274,14 @@ export const TeamManagement: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Team & Role Governance
             </h1>
-            <span className="rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 px-2 py-0.5 text-xs font-semibold text-pastel-lavender-500">
+            <span className="rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-2 py-0.5 text-xs font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300">
               {isAdmin ? "CTO Administrator" : isCEO ? "CEO Executive" : "Restricted"}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Provision team members, configure custom roles, and enforce RBAC clearances in Firebase & Supabase.
           </p>
         </div>
@@ -290,7 +290,7 @@ export const TeamManagement: React.FC = () => {
         {activeTab === "members" && (
           <button
             onClick={handleOpenModal}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
           >
             <UserPlus className="h-4 w-4" />
             <span>Provision New Member</span>
@@ -299,13 +299,13 @@ export const TeamManagement: React.FC = () => {
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-slate-200/80">
+      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-slate-200/80 dark:border-slate-800">
         <button
           onClick={() => setActiveTab("members")}
           className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
             activeTab === "members"
-              ? "border-pastel-lavender-500 text-pastel-lavender-600 bg-pastel-lavender-50/50"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-pastel-lavender-500 text-pastel-lavender-600 dark:text-pastel-lavender-300 bg-pastel-lavender-50/50 dark:bg-pastel-lavender-500/10"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
           }`}
         >
           <Users className="h-4 w-4" />
@@ -317,13 +317,13 @@ export const TeamManagement: React.FC = () => {
             onClick={() => setActiveTab("roles")}
             className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
               activeTab === "roles"
-                ? "border-pastel-lavender-500 text-pastel-lavender-600 bg-pastel-lavender-50/50"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-pastel-lavender-500 text-pastel-lavender-600 dark:text-pastel-lavender-300 bg-pastel-lavender-50/50 dark:bg-pastel-lavender-500/10"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             }`}
           >
             <Shield className="h-4 w-4" />
             <span>Roles & Access Control ({customRoles.length})</span>
-            <span className="rounded-md border border-pastel-peach-200 bg-pastel-peach-50 px-1.5 py-0.2 text-[9px] font-semibold text-pastel-peach-500">
+            <span className="rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 px-1.5 py-0.2 text-[9px] font-semibold text-pastel-peach-500 dark:text-pastel-peach-300">
               CEO / CTO
             </span>
           </button>
@@ -338,76 +338,76 @@ export const TeamManagement: React.FC = () => {
         <div className="space-y-6">
           {/* Role Distribution Stats */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <div className="rounded-lg border border-pastel-lavender-200 bg-pastel-lavender-50/70 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/70 dark:bg-slate-900 p-3 shadow-soft-sm">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>Admins / CTO</span>
-                <Crown className="h-3.5 w-3.5 text-pastel-lavender-500" />
+                <Crown className="h-3.5 w-3.5 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900">
+              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                 {members.filter((m) => m.role === "admin").length}
               </p>
             </div>
 
-            <div className="rounded-lg border border-pastel-peach-200 bg-pastel-peach-50/70 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/70 dark:bg-slate-900 p-3 shadow-soft-sm">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>Executive / CEO</span>
-                <TrendingUp className="h-3.5 w-3.5 text-pastel-peach-500" />
+                <TrendingUp className="h-3.5 w-3.5 text-pastel-peach-500 dark:text-pastel-peach-300" />
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900">
+              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                 {members.filter((m) => m.role === "ceo").length}
               </p>
             </div>
 
-            <div className="rounded-lg border border-pastel-sky-200 bg-pastel-sky-50/70 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-slate-900 p-3 shadow-soft-sm">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>Sales Managers</span>
-                <Briefcase className="h-3.5 w-3.5 text-pastel-sky-500" />
+                <Briefcase className="h-3.5 w-3.5 text-pastel-sky-500 dark:text-pastel-sky-300" />
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900">
+              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                 {members.filter((m) => m.role === "sales_manager").length}
               </p>
             </div>
 
-            <div className="rounded-lg border border-pastel-mint-200 bg-pastel-mint-50/70 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/70 dark:bg-slate-900 p-3 shadow-soft-sm">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>Lead Managers</span>
-                <Shield className="h-3.5 w-3.5 text-pastel-mint-500" />
+                <Shield className="h-3.5 w-3.5 text-pastel-mint-500 dark:text-pastel-mint-300" />
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900">
+              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                 {members.filter((m) => m.role === "lead_manager").length}
               </p>
             </div>
 
-            <div className="col-span-2 sm:col-span-1 rounded-lg border border-slate-200 bg-slate-50/70 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="col-span-2 sm:col-span-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-3 shadow-soft-sm">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>Total Members</span>
-                <Users className="h-3.5 w-3.5 text-slate-500" />
+                <Users className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
               </div>
-              <p className="mt-1 text-lg font-bold text-slate-900">{members.length}</p>
+              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">{members.length}</p>
             </div>
           </div>
 
           {/* Filter & Search Bar */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-sm">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search member name or email..."
-                className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
               />
             </div>
 
             {/* Role Filter Tabs (Dynamic from customRoles) */}
-            <div className="flex items-center gap-1 overflow-x-auto rounded-md border border-slate-200 bg-white p-1 text-xs shadow-soft-sm">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-xs shadow-soft-sm">
               <button
                 onClick={() => setRoleFilter("all")}
                 className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-all ${
                   roleFilter === "all"
-                    ? "bg-pastel-lavender-100 text-pastel-lavender-600 font-semibold"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 font-semibold"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                 }`}
               >
                 All Roles
@@ -418,8 +418,8 @@ export const TeamManagement: React.FC = () => {
                   onClick={() => setRoleFilter(r.id)}
                   className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium capitalize transition-all ${
                     roleFilter === r.id
-                      ? "bg-pastel-lavender-100 text-pastel-lavender-600 font-semibold"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 font-semibold"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
                   {r.name.replace(" (Executive)", "").replace("Admin / ", "")}
@@ -429,15 +429,15 @@ export const TeamManagement: React.FC = () => {
           </div>
 
           {/* Members Directory: Mobile Cards + Desktop Table */}
-          <div className="rounded-lg border border-slate-200/80 bg-white shadow-soft-sm overflow-hidden">
+          <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-soft-sm overflow-hidden">
             {/* Mobile Card List */}
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
               {loading ? (
-                <div className="py-12 text-center text-xs text-slate-400">
+                <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
                   Loading team members...
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400">
+                <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
                   No team members found matching your search.
                 </div>
               ) : (
@@ -449,39 +449,39 @@ export const TeamManagement: React.FC = () => {
                     <div key={member.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 font-semibold text-pastel-lavender-500 shadow-soft-sm text-xs">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm text-xs">
                             {member.avatar_initials}
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 text-sm">
+                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100 text-sm">
                               <span className="truncate">{member.name}</span>
                               {isCurrent && (
-                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.2 text-[9px] text-slate-500 font-medium">
+                                <span className="shrink-0 rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 text-[9px] text-slate-500 dark:text-slate-400 font-medium">
                                   You
                                 </span>
                               )}
                             </div>
-                            <p className="font-mono text-xs text-slate-500 break-all">
+                            <p className="font-mono text-xs text-slate-500 dark:text-slate-400 break-all">
                               {member.email}
                             </p>
                           </div>
                         </div>
 
                         {isCurrent ? (
-                          <span className="shrink-0 text-[10px] text-slate-400 font-medium italic">
+                          <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500 font-medium italic">
                             Protected
                           </span>
                         ) : deleteConfirmId === member.id ? (
                           <div className="flex shrink-0 items-center gap-1.5">
                             <button
                               onClick={() => handleDeleteUser(member.id, member.name, member.email)}
-                              className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600"
+                              className="rounded border border-rose-300 dark:border-rose-400/40 bg-rose-50 dark:bg-rose-500/20 px-2 py-1 text-[11px] font-semibold text-rose-600 dark:text-rose-300"
                             >
                               Confirm
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(null)}
-                              className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-500"
+                              className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] text-slate-500 dark:text-slate-300"
                             >
                               Cancel
                             </button>
@@ -490,7 +490,7 @@ export const TeamManagement: React.FC = () => {
                           <button
                             onClick={() => setDeleteConfirmId(member.id)}
                             title="Remove team member"
-                            className="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"
+                            className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-slate-400 dark:text-slate-400 hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -515,7 +515,7 @@ export const TeamManagement: React.FC = () => {
                           ))}
                         </select>
 
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
                           {member.role === "admin"
                             ? "Full Access • CMS • RBAC"
                             : member.role === "ceo"
@@ -539,7 +539,7 @@ export const TeamManagement: React.FC = () => {
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <thead className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3.5">Team Member</th>
                     <th className="px-5 py-3.5">Agency Email</th>
@@ -548,16 +548,16 @@ export const TeamManagement: React.FC = () => {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400">
+                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
                         Loading team members...
                       </td>
                     </tr>
                   ) : filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400">
+                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
                         No team members found matching your search.
                       </td>
                     </tr>
@@ -569,24 +569,24 @@ export const TeamManagement: React.FC = () => {
                       return (
                         <tr
                           key={member.id}
-                          className="transition-colors hover:bg-slate-50/60"
+                          className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/50"
                         >
                           {/* Avatar & Name */}
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 font-semibold text-pastel-lavender-500 shadow-soft-sm">
+                              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
                                 {member.avatar_initials}
                               </div>
                               <div>
-                                <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                                <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100">
                                   <span>{member.name}</span>
                                   {isCurrent && (
-                                    <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[9px] text-slate-500 font-medium">
+                                    <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 text-[9px] text-slate-500 dark:text-slate-400 font-medium">
                                       You
                                     </span>
                                   )}
                                 </div>
-                                <span className="font-mono text-[10px] text-slate-400 truncate max-w-[120px] block">
+                                <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[120px] block">
                                   {member.id.substring(0, 12)}...
                                 </span>
                               </div>
@@ -594,7 +594,7 @@ export const TeamManagement: React.FC = () => {
                           </td>
 
                           {/* Email */}
-                          <td className="px-5 py-3.5 font-mono text-slate-600">
+                          <td className="px-5 py-3.5 font-mono text-slate-600 dark:text-slate-300">
                             {member.email}
                           </td>
 
@@ -619,19 +619,19 @@ export const TeamManagement: React.FC = () => {
                           </td>
 
                           {/* Permissions Description */}
-                          <td className="px-5 py-3.5 text-slate-500">
+                          <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
                             {member.role === "admin" && (
-                              <span className="text-pastel-lavender-500 font-medium">
+                              <span className="text-pastel-lavender-500 dark:text-pastel-lavender-300 font-medium">
                                 Full Access • CMS (Core Tech) • Team RBAC
                               </span>
                             )}
                             {member.role === "ceo" && (
-                              <span className="text-pastel-peach-500 font-medium">
+                              <span className="text-pastel-peach-500 dark:text-pastel-peach-300 font-medium">
                                 Executive Oversight • All Tasks • CRM & Pipeline
                               </span>
                             )}
                             {member.role !== "admin" && member.role !== "ceo" && (
-                              <span className="text-slate-600 font-medium">
+                              <span className="text-slate-600 dark:text-slate-300 font-medium">
                                 {[
                                   matchedRole?.can_access_tasks && "Tasks",
                                   matchedRole?.can_access_crm && "CRM",
@@ -647,20 +647,20 @@ export const TeamManagement: React.FC = () => {
                           {/* Actions */}
                           <td className="px-5 py-3.5 text-right">
                             {isCurrent ? (
-                              <span className="text-[11px] text-slate-400 font-medium italic">
+                              <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium italic">
                                 Protected Admin
                               </span>
                             ) : deleteConfirmId === member.id ? (
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => handleDeleteUser(member.id, member.name, member.email)}
-                                  className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-100"
+                                  className="rounded border border-rose-300 dark:border-rose-400/40 bg-rose-50 dark:bg-rose-500/20 px-2 py-1 text-[11px] font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/30"
                                 >
                                   Confirm
                                 </button>
                                 <button
                                   onClick={() => setDeleteConfirmId(null)}
-                                  className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-500 hover:bg-slate-50"
+                                  className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                                 >
                                   Cancel
                                 </button>
@@ -669,7 +669,7 @@ export const TeamManagement: React.FC = () => {
                               <button
                                 onClick={() => setDeleteConfirmId(member.id)}
                                 title="Remove team member"
-                                className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-400 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"
+                                className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-slate-400 dark:text-slate-400 transition-colors hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -688,26 +688,26 @@ export const TeamManagement: React.FC = () => {
 
       {/* Provision User Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-soft-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/70 p-3 sm:p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-lg">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 text-pastel-lavender-500 shadow-soft-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
                   <UserPlus className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-800">
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Provision Team Member
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
                     Create Firebase credentials and assign RBAC role
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleCloseModal}
-                className="rounded-md border border-slate-200 p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                className="rounded-md border border-slate-200 dark:border-slate-700 p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -716,35 +716,35 @@ export const TeamManagement: React.FC = () => {
             {/* Modal Form */}
             <form onSubmit={handleCreateUser} className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Full Name
                 </label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Vikram Malhotra"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Agency Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="e.g. vikram@nexusforgeagency.in"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                   />
                 </div>
               </div>
@@ -752,13 +752,13 @@ export const TeamManagement: React.FC = () => {
               {/* Password with See Password option */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Initial Password
                   </label>
-                  <span className="text-[10px] text-slate-400 font-mono">min 6 chars</span>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">min 6 chars</span>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
@@ -766,13 +766,13 @@ export const TeamManagement: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     tabIndex={-1}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                     title={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -786,11 +786,11 @@ export const TeamManagement: React.FC = () => {
 
               {/* Confirm Password with See Password option */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     required
@@ -798,19 +798,19 @@ export const TeamManagement: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className={`w-full rounded-md border bg-white pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-md border bg-white dark:bg-slate-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:outline-none focus:ring-2 ${
                       passwordsMismatch
-                        ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
+                        ? "border-rose-300 dark:border-rose-400/40 focus:border-rose-400 focus:ring-rose-100 dark:focus:ring-rose-500/20"
                         : passwordsMatch
-                        ? "border-pastel-mint-300 focus:border-pastel-mint-400 focus:ring-pastel-mint-100"
-                        : "border-slate-200 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100"
+                        ? "border-pastel-mint-300 dark:border-pastel-mint-400/40 focus:border-pastel-mint-400 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
+                        : "border-slate-200 dark:border-slate-700 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     tabIndex={-1}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                     title={showConfirmPassword ? "Hide password" : "Show password"}
                   >
                     {showConfirmPassword ? (
@@ -823,13 +823,13 @@ export const TeamManagement: React.FC = () => {
 
                 {/* Password match indicator */}
                 {passwordsMatch && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-pastel-mint-600 font-medium mt-1">
+                  <div className="flex items-center gap-1.5 text-[11px] text-pastel-mint-600 dark:text-pastel-mint-300 font-medium mt-1">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>Passwords match perfectly</span>
                   </div>
                 )}
                 {passwordsMismatch && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-rose-500 font-medium mt-1">
+                  <div className="flex items-center gap-1.5 text-[11px] text-rose-500 dark:text-rose-400 font-medium mt-1">
                     <AlertCircle className="h-3.5 w-3.5" />
                     <span>Passwords do not match</span>
                   </div>
@@ -838,13 +838,13 @@ export const TeamManagement: React.FC = () => {
 
               {/* Dynamic Role Selection */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   RBAC Role & Clearance
                 </label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                 >
                   {customRoles.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -854,18 +854,18 @@ export const TeamManagement: React.FC = () => {
                 </select>
               </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || passwordsMismatch}
-                  className="rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-lavender-400 disabled:opacity-50 transition-all active:scale-95"
+                  className="rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-lavender-400 disabled:opacity-50 transition-all active:scale-95"
                 >
                   {submitting ? "Provisioning..." : "Provision Account"}
                 </button>

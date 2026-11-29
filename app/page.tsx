@@ -19,7 +19,7 @@ export default function Home() {
   }, [user, loading, router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAF9FD]">
+    <div className="flex min-h-screen items-center justify-center bg-[#FAF9FD] dark:bg-slate-950">
       <div className="h-6 w-6 animate-pulse rounded-md bg-pastel-lavender-400" />
     </div>
   );

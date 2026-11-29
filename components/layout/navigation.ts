@@ -96,34 +96,34 @@ export function getNavItems({
 
 export function getNavActiveClass(accent: NavAccent, isActive: boolean): string {
   if (!isActive) {
-    return "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900";
+    return "border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white";
   }
   switch (accent) {
     case "lavender":
-      return "bg-pastel-lavender-50 text-slate-900 border-pastel-lavender-200 shadow-soft-sm";
+      return "bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-slate-900 dark:text-slate-100 border-pastel-lavender-200 dark:border-pastel-lavender-400/30 shadow-soft-sm";
     case "mint":
-      return "bg-pastel-mint-50 text-slate-900 border-pastel-mint-200 shadow-soft-sm";
+      return "bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-slate-900 dark:text-slate-100 border-pastel-mint-200 dark:border-pastel-mint-400/30 shadow-soft-sm";
     case "sky":
-      return "bg-pastel-sky-50 text-slate-900 border-pastel-sky-200 shadow-soft-sm";
+      return "bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-slate-900 dark:text-slate-100 border-pastel-sky-200 dark:border-pastel-sky-400/30 shadow-soft-sm";
     case "peach":
-      return "bg-pastel-peach-50 text-slate-900 border-pastel-peach-200 shadow-soft-sm";
+      return "bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-slate-900 dark:text-slate-100 border-pastel-peach-200 dark:border-pastel-peach-400/30 shadow-soft-sm";
     default:
-      return "bg-slate-50 text-slate-900 border-slate-200 shadow-soft-sm";
+      return "bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700 shadow-soft-sm";
   }
 }
 
 export function getNavIconColor(accent: NavAccent, isActive: boolean): string {
-  if (!isActive) return "text-slate-400 group-hover:text-slate-600";
+  if (!isActive) return "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300";
   switch (accent) {
     case "lavender":
-      return "text-pastel-lavender-500";
+      return "text-pastel-lavender-500 dark:text-pastel-lavender-300";
     case "mint":
-      return "text-pastel-mint-500";
+      return "text-pastel-mint-500 dark:text-pastel-mint-300";
     case "sky":
-      return "text-pastel-sky-500";
+      return "text-pastel-sky-500 dark:text-pastel-sky-300";
     case "peach":
-      return "text-pastel-peach-500";
+      return "text-pastel-peach-500 dark:text-pastel-peach-300";
     default:
-      return "text-slate-700";
+      return "text-slate-700 dark:text-slate-200";
   }
 }

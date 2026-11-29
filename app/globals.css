@@ -8,6 +8,13 @@
   --background-end-rgb: 248, 250, 252;
 }
 
+html.dark {
+  color-scheme: dark;
+  --foreground-rgb: 241, 245, 249;
+  --background-start-rgb: 2, 6, 23;
+  --background-end-rgb: 15, 23, 42;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background-color: #FAF9FD;
@@ -15,6 +22,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+}
+
+html.dark body {
+  background-color: #020617;
+  color: #f1f5f9;
 }
 
 /* Custom scrollbar matching pastel aesthetic */
@@ -36,9 +48,26 @@ body {
   background: #94a3b8;
 }
 
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
 ::selection {
   background-color: #E5DEFC;
   color: #1e293b;
+}
+
+html.dark ::selection {
+  background-color: rgba(134, 108, 230, 0.35);
+  color: #f8fafc;
 }
 
 /* Hide scrollbars on mobile horizontal pill navigation bars */
