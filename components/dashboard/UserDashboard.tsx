@@ -264,8 +264,8 @@ export const UserDashboard: React.FC = () => {
       {/* 1. Welcome & Operational Banner */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
               Welcome back, {teamMember?.name || user?.displayName || "Team Member"}
             </h1>
             <span
@@ -282,7 +282,7 @@ export const UserDashboard: React.FC = () => {
         </div>
 
         {/* Quick Route Shortcuts */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/tasks"
             className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 active:scale-95"
@@ -399,11 +399,11 @@ export const UserDashboard: React.FC = () => {
             <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-4 shadow-soft-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-soft-md">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-slate-500">Agency Workspace</span>
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500">
                   <Shield className="h-3.5 w-3.5" />
                 </div>
               </div>
-              <p className="mt-2 font-mono text-xs font-semibold text-slate-800">
+              <p className="mt-2 font-mono text-xs font-semibold text-slate-800 truncate">
                 teams.nexusforgeagency.in
               </p>
               <p className="mt-1 text-[10px] text-slate-400">Authenticated Member</p>
@@ -414,11 +414,11 @@ export const UserDashboard: React.FC = () => {
 
       {/* 3. SALES / LEAD MANAGER OUTREACH & CONVERSION SECTION */}
       {isSalesOrLeadManager && (
-        <div className="space-y-4 rounded-lg border border-pastel-sky-200/80 bg-white p-6 shadow-soft-sm">
+        <div className="space-y-4 rounded-lg border border-pastel-sky-200/80 bg-white p-4 sm:p-6 shadow-soft-sm">
           {/* Section Header with View Scope Toggle */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-sky-200 bg-pastel-sky-50 text-pastel-sky-500 shadow-soft-sm">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 bg-pastel-sky-50 text-pastel-sky-500 shadow-soft-sm">
                 <Briefcase className="h-4 w-4" />
               </div>
               <div>
@@ -431,7 +431,7 @@ export const UserDashboard: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {(isAdmin || isCEO) && (
                 <div className="flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs">
                   <button
@@ -468,19 +468,19 @@ export const UserDashboard: React.FC = () => {
           </div>
 
           {/* Client Stages & Outreach Conversion Bar */}
-          <div className="rounded-md border border-slate-200/80 bg-slate-50/60 p-4">
+          <div className="rounded-md border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-3">
               <span className="text-xs font-bold text-slate-700">
                 Client Pipeline Stages Distribution
               </span>
-              <div className="flex items-center gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <span className="text-slate-500">
                   Active Pipeline Value:{" "}
                   <strong className="text-slate-800 font-mono font-semibold">
                     ₹{pipelineValue.toLocaleString()}
                   </strong>
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
                 <span className="text-pastel-mint-500 font-semibold">
                   Won Revenue: ₹{wonRevenue.toLocaleString()}
                 </span>
@@ -518,7 +518,7 @@ export const UserDashboard: React.FC = () => {
             </div>
 
             {/* Interactive Stage Filters / Cards */}
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               <button
                 onClick={() => setLeadStageFilter("all")}
                 className={`flex flex-col items-start rounded-md border p-2 text-left transition-all ${
@@ -607,8 +607,67 @@ export const UserDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Lead Outreach & Stage Updater Table */}
-          <div className="overflow-x-auto rounded-md border border-slate-200">
+          {/* Quick Lead Outreach & Stage Updater: Mobile Cards */}
+          <div className="md:hidden space-y-2.5">
+            {displayLeads.length === 0 ? (
+              <div className="rounded-md border border-slate-200 p-6 text-center text-xs text-slate-400">
+                No client leads found matching this filter criteria.
+              </div>
+            ) : (
+              displayLeads.slice(0, 6).map((lead) => {
+                const stageBadge = getLeadStageBadge(lead.status);
+                return (
+                  <div
+                    key={lead.id}
+                    className="rounded-md border border-slate-200 bg-white p-3.5 shadow-soft-sm space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800 truncate">{lead.company_name}</p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          {lead.contact_person} • {lead.email}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs font-semibold text-slate-800">
+                        ₹{Number(lead.value || 0).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${stageBadge.className}`}
+                        >
+                          {stageBadge.label}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {lead.assigned_member?.name || "Unassigned"}
+                        </span>
+                      </div>
+
+                      <select
+                        value={lead.status}
+                        onChange={(e) =>
+                          handleUpdateLeadStatus(lead.id, e.target.value as LeadStatus)
+                        }
+                        className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                      >
+                        <option value="new">New Inbound</option>
+                        <option value="contacted">Outreach Sent</option>
+                        <option value="proposal_sent">Interested (Proposal)</option>
+                        <option value="negotiation">In Negotiation</option>
+                        <option value="won">Converted (Won)</option>
+                        <option value="lost">Not Interested</option>
+                      </select>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Quick Lead Outreach & Stage Updater Table (Desktop) */}
+          <div className="hidden md:block overflow-x-auto rounded-md border border-slate-200">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                 <tr>
@@ -681,11 +740,11 @@ export const UserDashboard: React.FC = () => {
       )}
 
       {/* 4. MY ASSIGNED TASKS & DELIVERABLES (For Every User) */}
-      <div className="space-y-4 rounded-lg border border-pastel-lavender-200/80 bg-white p-6 shadow-soft-sm">
+      <div className="space-y-4 rounded-lg border border-pastel-lavender-200/80 bg-white p-4 sm:p-6 shadow-soft-sm">
         {/* Section Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500 shadow-soft-sm">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500 shadow-soft-sm">
               <Kanban className="h-4 w-4" />
             </div>
             <div>
@@ -700,7 +759,7 @@ export const UserDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(isAdmin || isCEO) && (
               <div className="flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs">
                 <button

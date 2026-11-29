@@ -82,8 +82,8 @@ export const ContentModal: React.FC<ContentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm transition-all duration-300">
-      <div className="w-full max-w-lg rounded-lg border border-pastel-mint-200 bg-white p-6 shadow-soft-lg transition-all duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4 backdrop-blur-sm transition-all duration-300">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-lg border border-pastel-mint-200 bg-white p-4 sm:p-6 shadow-soft-lg transition-all duration-300">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div>
             <h3 className="text-base font-semibold text-slate-800">
@@ -95,7 +95,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-500 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-50 hover:text-pastel-peach-500"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-500 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-50 hover:text-pastel-peach-500"
           >
             <X className="h-4 w-4" />
           </button>
@@ -119,7 +119,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="e.g. Next-Gen Web Design Systems for Enterprise"
-              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
             />
           </div>
 
@@ -133,11 +133,11 @@ export const ContentModal: React.FC<ContentModalProps> = ({
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="e.g. web-design-systems-enterprise"
-              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-mono text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm font-mono text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Content Category
@@ -145,7 +145,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as ContentType)}
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
               >
                 <option value="blog">Agency Blog Post</option>
                 <option value="portfolio">Portfolio Showcase</option>
@@ -161,7 +161,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ContentStatus)}
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
               >
                 <option value="draft">Draft (Private)</option>
                 <option value="in_review">In Editorial Review</option>
@@ -207,7 +207,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Brief overview or teaser copy for the website..."
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
               />
             ) : (
               <div className="min-h-[86px] rounded-md border border-slate-200 bg-slate-50/60 p-3 text-xs leading-relaxed text-slate-700">

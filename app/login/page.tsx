@@ -59,16 +59,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-pastel-lavender-50 via-[#FAF9FD] to-pastel-mint-50/40 p-4">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden bg-gradient-to-br from-pastel-lavender-50 via-[#FAF9FD] to-pastel-mint-50/40 p-4">
       {/* Background soft ambient pastel shapes */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center opacity-60">
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden opacity-60">
         <div className="h-[400px] w-[500px] rounded-lg bg-pastel-lavender-100/50 blur-3xl" />
         <div className="h-[300px] w-[400px] rounded-lg bg-pastel-mint-100/40 blur-3xl" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
         {/* Login Card: Strict soft square (rounded-lg) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white/95 p-8 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:shadow-lg">
+        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white/95 p-5 sm:p-8 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:shadow-lg">
           {/* Agency Badge & Brand */}
           <div className="flex flex-col items-center text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-pastel-lavender-200 bg-pastel-lavender-100 text-pastel-lavender-500 shadow-soft-sm transition-all duration-300 hover:scale-[1.02]">
@@ -150,7 +150,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@nexusforgeagency.in"
-                  className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                  className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                 />
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-10 py-2 text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                  className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-10 py-2 text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                 />
                 <button
                   type="button"

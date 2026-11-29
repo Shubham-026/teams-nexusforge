@@ -233,8 +233,8 @@ export const ProfileManagement: React.FC = () => {
       {/* Header Banner */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
               Account & Profile Settings
             </h1>
             <span
@@ -252,18 +252,18 @@ export const ProfileManagement: React.FC = () => {
       </div>
 
       {/* Profile Overview Hero Card (Strict soft square rounded-lg) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+      <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+        <div className="flex flex-col gap-5 sm:gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
             {/* Live Avatar Preview (Strict soft square rounded-lg) */}
             <div
-              className={`flex h-16 w-16 items-center justify-center rounded-lg border text-xl font-bold shadow-soft-sm transition-all duration-300 ${currentColorTheme.bgClass} ${currentColorTheme.borderClass} ${currentColorTheme.textClass}`}
+              className={`flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-lg border text-xl font-bold shadow-soft-sm transition-all duration-300 ${currentColorTheme.bgClass} ${currentColorTheme.borderClass} ${currentColorTheme.textClass}`}
             >
               {initials || "NF"}
             </div>
 
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold text-slate-900">
                   {name || "Team Member"}
                 </h2>
@@ -272,7 +272,7 @@ export const ProfileManagement: React.FC = () => {
                   <span>{roleTitles[role] || "Member"}</span>
                 </span>
               </div>
-              <p className="mt-0.5 font-mono text-xs text-slate-500">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 break-all">
                 {user?.email || "verified-member@nexusforgeagency.in"}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -313,9 +313,9 @@ export const ProfileManagement: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Card 1: Personal Profile Information */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500 shadow-soft-sm">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500 shadow-soft-sm">
               <User className="h-4 w-4" />
             </div>
             <div>
@@ -349,7 +349,7 @@ export const ProfileManagement: React.FC = () => {
                   if (generated) setInitials(generated);
                 }}
                 placeholder="e.g. Shubham Gupta"
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
               />
             </div>
 
@@ -365,7 +365,7 @@ export const ProfileManagement: React.FC = () => {
                 type="email"
                 disabled
                 value={user?.email || ""}
-                className="w-full cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-500 focus:outline-none"
+                className="w-full cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-base sm:text-xs text-slate-500 focus:outline-none"
               />
             </div>
 
@@ -380,7 +380,7 @@ export const ProfileManagement: React.FC = () => {
                 value={initials}
                 onChange={(e) => setInitials(e.target.value.toUpperCase())}
                 placeholder="e.g. SG"
-                className="w-full max-w-[120px] rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-semibold uppercase text-slate-800 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                className="w-full max-w-[120px] rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-base sm:text-xs font-semibold uppercase text-slate-800 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
               />
             </div>
 
@@ -417,7 +417,7 @@ export const ProfileManagement: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="flex items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
+                className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
               >
                 <span>{savingProfile ? "Saving Details..." : "Save Profile Details"}</span>
               </button>
@@ -426,9 +426,9 @@ export const ProfileManagement: React.FC = () => {
         </div>
 
         {/* Card 2: Password & Security (Edit Password) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+        <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-peach-200 bg-pastel-peach-50 text-pastel-peach-500 shadow-soft-sm">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-peach-200 bg-pastel-peach-50 text-pastel-peach-500 shadow-soft-sm">
               <KeyRound className="h-4 w-4" />
             </div>
             <div>
@@ -466,7 +466,7 @@ export const ProfileManagement: React.FC = () => {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter existing password"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-9 py-2 text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                   />
                   <button
                     type="button"
@@ -496,7 +496,7 @@ export const ProfileManagement: React.FC = () => {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter secure new password"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-9 py-2 text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                   />
                   <button
                     type="button"
@@ -526,7 +526,7 @@ export const ProfileManagement: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
-                    className={`w-full rounded-md border bg-white pl-9 pr-9 py-2 text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-md border bg-white pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 transition-all duration-300 focus:outline-none focus:ring-2 ${
                       passwordsMismatch
                         ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
                         : passwordsMatch
@@ -566,7 +566,7 @@ export const ProfileManagement: React.FC = () => {
                 <button
                   type="submit"
                   disabled={updatingPassword || passwordsMismatch}
-                  className="flex items-center justify-center gap-2 rounded-md border border-pastel-peach-300 bg-pastel-peach-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
+                  className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-peach-300 bg-pastel-peach-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
                 >
                   <span>
                     {updatingPassword ? "Updating Password..." : "Update Password"}
@@ -579,7 +579,7 @@ export const ProfileManagement: React.FC = () => {
       </div>
 
       {/* Card 3: RBAC Role & Access Transparency (Read-Only) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+      <div className="rounded-lg border border-pastel-lavender-200/80 bg-white p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 text-pastel-lavender-500 shadow-soft-sm">
             <Shield className="h-4 w-4" />

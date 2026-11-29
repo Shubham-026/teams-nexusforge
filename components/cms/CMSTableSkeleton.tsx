@@ -4,7 +4,30 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export const CMSTableSkeleton: React.FC = () => {
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-soft-sm">
-      <div className="overflow-x-auto">
+      {/* Mobile Card Skeletons */}
+      <div className="divide-y divide-slate-100 md:hidden">
+        {[1, 2, 3].map((idx) => (
+          <div key={idx} className="p-4 space-y-3 animate-pulse">
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-4 w-3/4 rounded-md bg-slate-200" />
+                <Skeleton className="h-3 w-1/2 rounded-md bg-slate-100" />
+              </div>
+              <div className="flex gap-1.5">
+                <Skeleton className="h-8 w-8 rounded-md bg-slate-100" />
+                <Skeleton className="h-8 w-8 rounded-md bg-slate-100" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-5 w-20 rounded-md bg-slate-100" />
+              <Skeleton className="h-5 w-20 rounded-md bg-slate-100" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table Skeleton */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">

@@ -223,9 +223,9 @@ export const CMSTable: React.FC = () => {
   return (
     <div className="flex flex-col gap-6">
       {/* Top action and filter bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-800">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800">
             Agency Website Content CMS
           </h2>
           <p className="text-xs text-slate-500">
@@ -233,52 +233,54 @@ export const CMSTable: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           {/* Search box with strict soft square */}
-          <div className="relative">
+          <div className="relative w-full sm:w-56">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search title or slug..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-48 rounded-md border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-700 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 sm:w-56"
+              className="h-9 w-full rounded-md border border-slate-200 bg-white pl-8 pr-3 text-base sm:text-xs text-slate-700 placeholder-slate-400 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
             />
           </div>
 
-          {/* Type Filter */}
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
-          >
-            <option value="">All Categories</option>
-            <option value="blog">Blog Posts</option>
-            <option value="portfolio">Portfolio</option>
-            <option value="case_study">Case Studies</option>
-            <option value="landing_copy">Landing Copy</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Type Filter */}
+            <select
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 bg-white px-3 text-base sm:text-xs font-medium text-slate-700 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+            >
+              <option value="">All Categories</option>
+              <option value="blog">Blog Posts</option>
+              <option value="portfolio">Portfolio</option>
+              <option value="case_study">Case Studies</option>
+              <option value="landing_copy">Landing Copy</option>
+            </select>
 
-          {/* Status Filter */}
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
-          >
-            <option value="">All Statuses</option>
-            <option value="published">Published</option>
-            <option value="in_review">In Review</option>
-            <option value="draft">Draft</option>
-          </select>
+            {/* Status Filter */}
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 bg-white px-3 text-base sm:text-xs font-medium text-slate-700 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100"
+            >
+              <option value="">All Statuses</option>
+              <option value="published">Published</option>
+              <option value="in_review">In Review</option>
+              <option value="draft">Draft</option>
+            </select>
 
-          {/* New Item Button: Strict soft square (no rounded-full) */}
-          <button
-            onClick={openCreateModal}
-            className="flex h-9 items-center gap-1.5 rounded-md border border-pastel-mint-300 bg-pastel-mint-500 px-3.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-mint-400 hover:shadow-soft-md active:scale-95"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New Content</span>
-          </button>
+            {/* New Item Button: Strict soft square (no rounded-full) */}
+            <button
+              onClick={openCreateModal}
+              className="flex h-9 w-full sm:w-auto items-center justify-center gap-1.5 rounded-md border border-pastel-mint-300 bg-pastel-mint-500 px-3.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-mint-400 hover:shadow-soft-md active:scale-95"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New Content</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -309,7 +311,68 @@ export const CMSTable: React.FC = () => {
         />
       ) : (
         <div className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="divide-y divide-slate-100 md:hidden">
+            {filteredItems.map((item) => {
+              const typeStyle = typeBadges[item.type] || typeBadges.blog;
+              const statusStyle = statusBadges[item.status] || statusBadges.draft;
+
+              return (
+                <div key={item.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-800 leading-snug">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs text-slate-400 truncate">
+                        /{item.slug}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        onClick={() => openEditModal(item)}
+                        title="Edit content"
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-all hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 hover:text-pastel-lavender-500"
+                      >
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        title="Delete content"
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-all hover:border-pastel-peach-300 hover:bg-pastel-peach-50 hover:text-pastel-peach-500"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${typeStyle.bg} ${typeStyle.text} ${typeStyle.border}`}
+                    >
+                      {typeStyle.label}
+                    </span>
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
+                    >
+                      {statusStyle.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+                    <span className="font-medium text-slate-600">{item.author_name}</span>
+                    <div className="flex items-center gap-1">
+                      <Eye className="h-3.5 w-3.5 text-slate-400" />
+                      <span>{item.views_count.toLocaleString()} views</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
