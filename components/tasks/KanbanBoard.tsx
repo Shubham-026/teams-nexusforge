@@ -16,28 +16,28 @@ const initialColumns: { id: TaskStatus; title: string; color: string; border: st
     title: "To Do",
     color: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
     border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/25",
-    bg: "bg-pastel-lavender-50/50 dark:bg-slate-900/70",
+    bg: "bg-pastel-lavender-50/50 dark:bg-carbon-900/70",
   },
   {
     id: "in_progress",
     title: "In Progress",
     color: "text-pastel-sky-500 dark:text-pastel-sky-300",
     border: "border-pastel-sky-200 dark:border-pastel-sky-400/25",
-    bg: "bg-pastel-sky-50/50 dark:bg-slate-900/70",
+    bg: "bg-pastel-sky-50/50 dark:bg-carbon-900/70",
   },
   {
     id: "review",
     title: "Review",
     color: "text-pastel-peach-500 dark:text-pastel-peach-300",
     border: "border-pastel-peach-200 dark:border-pastel-peach-400/25",
-    bg: "bg-pastel-peach-50/50 dark:bg-slate-900/70",
+    bg: "bg-pastel-peach-50/50 dark:bg-carbon-900/70",
   },
   {
     id: "done",
     title: "Done",
     color: "text-pastel-mint-500 dark:text-pastel-mint-300",
     border: "border-pastel-mint-200 dark:border-pastel-mint-400/25",
-    bg: "bg-pastel-mint-50/50 dark:bg-slate-900/70",
+    bg: "bg-pastel-mint-50/50 dark:bg-carbon-900/70",
   },
 ];
 
@@ -249,7 +249,7 @@ export const KanbanBoard: React.FC = () => {
           </div>
           <button
             onClick={() => setSyncNotice(null)}
-            className="rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-300 hover:bg-pastel-peach-100 dark:hover:bg-pastel-peach-500/20 hover:text-slate-800 dark:hover:text-white"
+            className="rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-300 hover:bg-pastel-peach-100 dark:hover:bg-pastel-peach-500/20 hover:text-slate-800 dark:hover:text-white"
           >
             Dismiss
           </button>
@@ -259,49 +259,49 @@ export const KanbanBoard: React.FC = () => {
       {/* Sprint Overview Metrics */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {/* Total Tasks */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-lavender-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
+        <div className="flex items-center gap-3 rounded-lg border border-pastel-lavender-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
           <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
             <KanbanIcon className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">Total Work Items</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">{totalCount}</p>
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Total Work Items</p>
+            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{totalCount}</p>
           </div>
         </div>
 
         {/* In Progress */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-sky-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
+        <div className="flex items-center gap-3 rounded-lg border border-pastel-sky-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
           <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 shadow-soft-sm">
             <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">In Active Flow</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">{inProgressCount}</p>
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">In Active Flow</p>
+            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{inProgressCount}</p>
           </div>
         </div>
 
         {/* Under Review */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-peach-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
+        <div className="flex items-center gap-3 rounded-lg border border-pastel-peach-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
           <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 shadow-soft-sm">
             <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">Editorial Review</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">{reviewCount}</p>
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Editorial Review</p>
+            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{reviewCount}</p>
           </div>
         </div>
 
         {/* Completed Rate */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-mint-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
+        <div className="flex items-center gap-3 rounded-lg border border-pastel-mint-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
           <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 shadow-soft-sm">
             <CheckCheck className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">Delivered</p>
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Delivered</p>
               <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-1.5 py-0.5 text-[10px] font-bold text-pastel-mint-500 dark:text-pastel-mint-300">{completionRate}%</span>
             </div>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">{doneCount}</p>
+            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{doneCount}</p>
           </div>
         </div>
       </div>
@@ -309,10 +309,10 @@ export const KanbanBoard: React.FC = () => {
       {/* Top action & filter bar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-carbon-100">
             Sprint & Delivery Board
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-carbon-400">
             <span className="hidden md:inline">Drag and drop tasks across stages or use quick advancement controls</span>
             <span className="md:hidden">Filter by stage or use the arrow buttons on any card to advance tasks</span>
           </p>
@@ -321,13 +321,13 @@ export const KanbanBoard: React.FC = () => {
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           {/* Search box with strict soft square */}
           <div className="relative w-full sm:w-56">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
             <input
               type="text"
               placeholder="Search tasks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 text-base sm:text-xs text-slate-700 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+              className="h-9 w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 pl-8 pr-3 text-base sm:text-xs text-slate-700 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
             />
           </div>
 
@@ -336,7 +336,7 @@ export const KanbanBoard: React.FC = () => {
             <select
               value={selectedMember}
               onChange={(e) => setSelectedMember(e.target.value)}
-              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-slate-200 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-carbon-200 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
             >
               <option value="">All Team Members</option>
               {teamMembers.map((m) => (
@@ -392,7 +392,7 @@ export const KanbanBoard: React.FC = () => {
               className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
                 mobileStage === "all"
                   ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 shadow-soft-sm"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+                  : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
               }`}
             >
               All ({filteredTasks.length})
@@ -407,7 +407,7 @@ export const KanbanBoard: React.FC = () => {
                   className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
                     mobileStage === col.id
                       ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 shadow-soft-sm"
-                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+                      : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
                   }`}
                 >
                   {col.title} ({count})
@@ -434,16 +434,16 @@ export const KanbanBoard: React.FC = () => {
                   }`}
                 >
                   {/* Column Header */}
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/60 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/60 dark:border-carbon-800">
                     <div className="flex items-center gap-2">
                       <span className={`h-2.5 w-2.5 rounded-sm bg-current ${col.color}`} />
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-carbon-200">
                         {col.title}
                       </h3>
                     </div>
 
                     {/* Soft square counter badge: rounded-md */}
-                    <span className="flex h-5 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shadow-soft-sm">
+                    <span className="flex h-5 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2 text-[11px] font-semibold text-slate-600 dark:text-carbon-300 shadow-soft-sm">
                       {colTasks.length}
                     </span>
                   </div>
@@ -461,15 +461,15 @@ export const KanbanBoard: React.FC = () => {
                     ))}
 
                     {colTasks.length === 0 && (
-                      <div className="flex flex-1 flex-col items-center justify-center rounded-md border border-dashed border-slate-200/90 dark:border-slate-800 bg-white/40 dark:bg-slate-950/40 p-6 text-center">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 shadow-soft-sm mb-2">
+                      <div className="flex flex-1 flex-col items-center justify-center rounded-md border border-dashed border-slate-200/90 dark:border-carbon-800 bg-white/40 dark:bg-carbon-950/40 p-6 text-center">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white dark:bg-carbon-900 border border-slate-200 dark:border-carbon-700 text-slate-400 dark:text-carbon-500 shadow-soft-sm mb-2">
                           <KanbanIcon className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">No {col.title} tasks</span>
-                        <span className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Drag items here or add new</span>
+                        <span className="text-xs font-semibold text-slate-700 dark:text-carbon-200">No {col.title} tasks</span>
+                        <span className="mt-0.5 text-[11px] text-slate-400 dark:text-carbon-500">Drag items here or add new</span>
                         <button
                           onClick={() => setIsModalOpen(true)}
-                          className="mt-3 flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300 shadow-soft-sm"
+                          className="mt-3 flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300 shadow-soft-sm"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Task</span>

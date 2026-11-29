@@ -14,7 +14,7 @@ export default function DashboardLayout({
 
   return (
     <AuthGuard>
-      <div className="flex min-h-[100dvh] w-full flex-col md:flex-row md:h-[100dvh] md:overflow-hidden bg-[#FAF9FD] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200">
+      <div className="flex min-h-[100dvh] w-full flex-col md:flex-row md:h-[100dvh] md:overflow-hidden bg-[#FAF9FD] dark:bg-carbon-950 text-slate-800 dark:text-carbon-100 antialiased transition-colors duration-200">
         {/* Desktop-only Sidebar (Hidden on mobile; mobile uses top navigation bar) */}
         <Sidebar
           collapsed={collapsed}

@@ -64,7 +64,7 @@ export const Header: React.FC = () => {
     ceo: "bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30",
     sales_manager: "bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30",
     lead_manager: "bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30",
-    member: "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+    member: "bg-slate-50 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700",
   };
 
   const navigation = getNavItems({
@@ -75,7 +75,7 @@ export const Header: React.FC = () => {
   });
 
   return (
-    <header className="sticky top-0 z-20 w-full shrink-0 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md transition-colors duration-200">
+    <header className="sticky top-0 z-20 w-full shrink-0 border-b border-slate-200/80 dark:border-carbon-800 bg-white/95 dark:bg-carbon-900/95 backdrop-blur-md transition-colors duration-200">
       {/* Primary Top Bar */}
       <div className="flex h-14 md:h-16 w-full items-center justify-between gap-2 px-3.5 sm:px-6">
         {/* Left: Mobile Brand Identity & Desktop Context Indicator */}
@@ -86,22 +86,22 @@ export const Header: React.FC = () => {
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold tracking-tight text-slate-800 dark:text-slate-100 leading-tight truncate">
+              <p className="text-xs font-bold tracking-tight text-slate-800 dark:text-carbon-100 leading-tight truncate">
                 NexusForge
               </p>
-              <p className="text-[10px] font-medium text-slate-400 dark:text-slate-500 leading-tight truncate">
+              <p className="text-[10px] font-medium text-slate-400 dark:text-carbon-500 leading-tight truncate">
                 {roleDisplay}
               </p>
             </div>
           </Link>
 
           {/* Desktop Context Pill */}
-          <div className="hidden md:flex items-center gap-2 rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 min-w-0">
+          <div className="hidden md:flex items-center gap-2 rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-carbon-200 min-w-0">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
             <span className="truncate">Internal Agency Environment</span>
           </div>
-          <span className="hidden text-xs text-slate-400 dark:text-slate-600 lg:inline-block">/</span>
-          <span className="hidden font-mono text-xs text-slate-500 dark:text-slate-400 lg:inline-block">
+          <span className="hidden text-xs text-slate-400 dark:text-carbon-600 lg:inline-block">/</span>
+          <span className="hidden font-mono text-xs text-slate-500 dark:text-carbon-400 lg:inline-block">
             teams.nexusforgeagency.in
           </span>
         </div>
@@ -114,7 +114,7 @@ export const Header: React.FC = () => {
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-amber-300 transition-all duration-300 hover:bg-white dark:hover:bg-slate-700 hover:border-pastel-lavender-300 dark:hover:border-pastel-lavender-400/40 hover:shadow-soft-sm active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 text-slate-600 dark:text-amber-300 transition-all duration-300 hover:bg-white dark:hover:bg-carbon-700 hover:border-pastel-lavender-300 dark:hover:border-pastel-lavender-400/40 hover:shadow-soft-sm active:scale-95"
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -123,7 +123,7 @@ export const Header: React.FC = () => {
           <Link
             href="/profile"
             title="Manage your profile & password settings"
-            className="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 p-1 sm:p-1.5 md:pr-3 transition-all duration-300 hover:bg-white dark:hover:bg-slate-800 hover:border-pastel-lavender-300 dark:hover:border-pastel-lavender-400/40 hover:shadow-soft-sm active:scale-95"
+            className="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-200 dark:border-carbon-700 bg-slate-50/70 dark:bg-carbon-800/70 p-1 sm:p-1.5 md:pr-3 transition-all duration-300 hover:bg-white dark:hover:bg-carbon-800 hover:border-pastel-lavender-300 dark:hover:border-pastel-lavender-400/40 hover:shadow-soft-sm active:scale-95"
           >
             {/* Strict soft square avatar (no rounded-full) */}
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-pastel-mint-100 dark:bg-pastel-mint-500/20 border border-pastel-mint-200 dark:border-pastel-mint-400/30 text-xs font-semibold text-pastel-mint-500 dark:text-pastel-mint-300 shadow-soft-sm">
@@ -131,7 +131,7 @@ export const Header: React.FC = () => {
             </div>
             <div className="text-left hidden md:block">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">
+                <p className="text-xs font-semibold text-slate-800 dark:text-carbon-100 leading-tight">
                   {displayName}
                 </p>
                 <span
@@ -142,7 +142,7 @@ export const Header: React.FC = () => {
                   {roleDisplay}
                 </span>
               </div>
-              <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500 leading-tight truncate max-w-[150px]">
+              <p className="text-[11px] font-mono text-slate-400 dark:text-carbon-500 leading-tight truncate max-w-[150px]">
                 {user?.email || "authenticated-member"}
               </p>
             </div>
@@ -165,7 +165,7 @@ export const Header: React.FC = () => {
       {/* Mobile Top Navigation Bar (Replaces Side Nav on Mobile) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2"
+        className="md:hidden border-t border-slate-100 dark:border-carbon-800 bg-slate-50/70 dark:bg-carbon-950/60 px-3 py-2"
       >
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {navigation.map((item) => {
@@ -179,7 +179,7 @@ export const Header: React.FC = () => {
                 className={`group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
                   isActive
                     ? getNavActiveClass(item.accent, true)
-                    : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    : "border-slate-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 <Icon

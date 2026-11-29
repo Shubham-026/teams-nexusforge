@@ -12,28 +12,28 @@ interface EmptyStateProps {
 
 const accentStyles = {
   lavender: {
-    bg: "bg-pastel-lavender-50 dark:bg-slate-900/70",
+    bg: "bg-pastel-lavender-50 dark:bg-carbon-900/70",
     border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
     iconBg: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15",
     iconColor: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
     buttonBg: "bg-pastel-lavender-500 hover:bg-pastel-lavender-400 border-pastel-lavender-300 dark:border-pastel-lavender-400/50",
   },
   mint: {
-    bg: "bg-pastel-mint-50 dark:bg-slate-900/70",
+    bg: "bg-pastel-mint-50 dark:bg-carbon-900/70",
     border: "border-pastel-mint-200 dark:border-pastel-mint-400/30",
     iconBg: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15",
     iconColor: "text-pastel-mint-500 dark:text-pastel-mint-300",
     buttonBg: "bg-pastel-mint-500 hover:bg-pastel-mint-400 border-pastel-mint-300 dark:border-pastel-mint-400/50",
   },
   peach: {
-    bg: "bg-pastel-peach-50 dark:bg-slate-900/70",
+    bg: "bg-pastel-peach-50 dark:bg-carbon-900/70",
     border: "border-pastel-peach-200 dark:border-pastel-peach-400/30",
     iconBg: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15",
     iconColor: "text-pastel-peach-500 dark:text-pastel-peach-300",
     buttonBg: "bg-pastel-peach-500 hover:bg-pastel-peach-400 border-pastel-peach-300 dark:border-pastel-peach-400/50",
   },
   sky: {
-    bg: "bg-pastel-sky-50 dark:bg-slate-900/70",
+    bg: "bg-pastel-sky-50 dark:bg-carbon-900/70",
     border: "border-pastel-sky-200 dark:border-pastel-sky-400/30",
     iconBg: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15",
     iconColor: "text-pastel-sky-500 dark:text-pastel-sky-300",
@@ -58,8 +58,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <Icon className="h-6 w-6" />
       </div>
 
-      <h3 className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      <h3 className="mt-3 text-sm font-semibold text-slate-800 dark:text-carbon-100">{title}</h3>
+      <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-carbon-400">
         {description}
       </p>
 

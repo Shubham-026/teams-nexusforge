@@ -82,7 +82,7 @@ export const ProfileManagement: React.FC = () => {
     ceo: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30",
     sales_manager: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30",
     lead_manager: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30",
-    member: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+    member: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700",
   };
 
   const colorThemes = [
@@ -234,7 +234,7 @@ export const ProfileManagement: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-carbon-100">
               Account & Profile Settings
             </h1>
             <span
@@ -245,14 +245,14 @@ export const ProfileManagement: React.FC = () => {
               {roleTitles[role] || "Member"}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
             Manage your personal profile, customize your agency badge, and update your security credentials.
           </p>
         </div>
       </div>
 
       {/* Profile Overview Hero Card (Strict soft square rounded-lg) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
         <div className="flex flex-col gap-5 sm:gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
             {/* Live Avatar Preview (Strict soft square rounded-lg) */}
@@ -264,28 +264,28 @@ export const ProfileManagement: React.FC = () => {
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h2 className="text-base font-bold text-slate-900 dark:text-carbon-100">
                   {name || "Team Member"}
                 </h2>
-                <span className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-300">
+                <span className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-300">
                   <Shield className="h-3 w-3 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
                   <span>{roleTitles[role] || "Member"}</span>
                 </span>
               </div>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400 break-all">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-carbon-400 break-all">
                 {user?.email || "verified-member@nexusforgeagency.in"}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopyUid}
-                  className="flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-[11px] font-mono text-slate-600 dark:text-slate-300 transition-all hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white active:scale-95"
+                  className="flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2 py-1 text-[11px] font-mono text-slate-600 dark:text-carbon-300 transition-all hover:bg-slate-100 dark:hover:bg-carbon-700 hover:text-slate-900 dark:hover:text-white active:scale-95"
                   title="Click to copy UID"
                 >
                   {copiedUid ? (
                     <Check className="h-3 w-3 text-pastel-mint-500 dark:text-pastel-mint-300" />
                   ) : (
-                    <Copy className="h-3 w-3 text-slate-400 dark:text-slate-500" />
+                    <Copy className="h-3 w-3 text-slate-400 dark:text-carbon-500" />
                   )}
                   <span>UID: {user?.uid?.slice(0, 10)}...</span>
                 </button>
@@ -297,14 +297,14 @@ export const ProfileManagement: React.FC = () => {
           </div>
 
           {/* Subdomain Pill / Agency Info */}
-          <div className="rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3 text-left sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="rounded-md border border-slate-200/80 dark:border-carbon-800 bg-slate-50/80 dark:bg-carbon-950/60 p-3 text-left sm:text-right">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500">
               Agency Domain
             </p>
-            <p className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <p className="font-mono text-xs font-semibold text-slate-700 dark:text-carbon-200">
               teams.nexusforgeagency.in
             </p>
-            <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="mt-1 text-[11px] text-slate-400 dark:text-carbon-500">
               RBAC synced with Firebase Auth & Supabase
             </p>
           </div>
@@ -313,16 +313,16 @@ export const ProfileManagement: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Card 1: Personal Profile Information */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
               <User className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
                 Personal Information
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-carbon-400">
                 Update how your name and initials appear on tasks and agency boards.
               </p>
             </div>
@@ -331,7 +331,7 @@ export const ProfileManagement: React.FC = () => {
           <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
             {/* Display Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                 Full Name
               </label>
               <input
@@ -349,29 +349,29 @@ export const ProfileManagement: React.FC = () => {
                   if (generated) setInitials(generated);
                 }}
                 placeholder="e.g. Shubham Gupta"
-                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
               />
             </div>
 
             {/* Email Address (Read-only) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300">
                   Agency Email
                 </label>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500">Admin Managed</span>
+                <span className="text-[10px] text-slate-400 dark:text-carbon-500">Admin Managed</span>
               </div>
               <input
                 type="email"
                 disabled
                 value={user?.email || ""}
-                className="w-full cursor-not-allowed rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 font-mono text-base sm:text-xs text-slate-500 dark:text-slate-400 focus:outline-none"
+                className="w-full cursor-not-allowed rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50 dark:bg-carbon-950/60 px-3 py-2 font-mono text-base sm:text-xs text-slate-500 dark:text-carbon-400 focus:outline-none"
               />
             </div>
 
             {/* Avatar Initials */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                 Badge Initials (Max 2 Chars)
               </label>
               <input
@@ -380,13 +380,13 @@ export const ProfileManagement: React.FC = () => {
                 value={initials}
                 onChange={(e) => setInitials(e.target.value.toUpperCase())}
                 placeholder="e.g. SG"
-                className="w-full max-w-[120px] rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-base sm:text-xs font-semibold uppercase text-slate-800 dark:text-slate-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                className="w-full max-w-[120px] rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 font-mono text-base sm:text-xs font-semibold uppercase text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
               />
             </div>
 
             {/* Color Theme Selector */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-2">
                 Badge Pastel Theme
               </label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -400,7 +400,7 @@ export const ProfileManagement: React.FC = () => {
                       className={`flex flex-col items-center justify-center gap-1.5 rounded-md border p-2.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
                         isSelected
                           ? `${c.bgClass} ${c.borderClass} ${c.textClass} ring-2 ${c.activeRing} shadow-soft-sm`
-                          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          : "border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-800"
                       }`}
                     >
                       <div
@@ -426,28 +426,28 @@ export const ProfileManagement: React.FC = () => {
         </div>
 
         {/* Card 2: Password & Security (Edit Password) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 shadow-soft-sm">
               <KeyRound className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
                 Security & Password
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-carbon-400">
                 Update your Firebase authentication credentials.
               </p>
             </div>
           </div>
 
           {isGoogleUser ? (
-            <div className="mt-5 rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-pastel-sky-500/10 p-4 text-xs text-slate-700 dark:text-slate-200">
+            <div className="mt-5 rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-pastel-sky-500/10 p-4 text-xs text-slate-700 dark:text-carbon-200">
               <div className="flex items-center gap-2 font-semibold text-pastel-sky-500 dark:text-pastel-sky-300">
                 <Sparkles className="h-4 w-4" />
                 <span>Google Workspace Single Sign-On Active</span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="mt-1 text-[11px] text-slate-600 dark:text-carbon-300 leading-relaxed">
                 Your account is authenticated via Google Workspace. Your password and two-factor authentication are managed through your Google account.
               </p>
             </div>
@@ -455,23 +455,23 @@ export const ProfileManagement: React.FC = () => {
             <form onSubmit={handleUpdatePassword} className="mt-5 space-y-4">
               {/* Current Password */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Current Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
                   <input
                     type={showCurrentPassword ? "text" : "password"}
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter existing password"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
+                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
                   >
                     {showCurrentPassword ? (
                       <EyeOff className="h-3.5 w-3.5" />
@@ -484,11 +484,11 @@ export const ProfileManagement: React.FC = () => {
 
               {/* New Password */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   New Password (Min 6 Characters)
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
                   <input
                     type={showNewPassword ? "text" : "password"}
                     required
@@ -496,12 +496,12 @@ export const ProfileManagement: React.FC = () => {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter secure new password"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
+                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
                   >
                     {showNewPassword ? (
                       <EyeOff className="h-3.5 w-3.5" />
@@ -514,11 +514,11 @@ export const ProfileManagement: React.FC = () => {
 
               {/* Confirm New Password */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     required
@@ -526,18 +526,18 @@ export const ProfileManagement: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
-                    className={`w-full rounded-md border bg-white dark:bg-slate-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-md border bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:outline-none focus:ring-2 ${
                       passwordsMismatch
                         ? "border-rose-300 dark:border-rose-400/40 focus:border-rose-400 focus:ring-rose-100 dark:focus:ring-rose-500/20"
                         : passwordsMatch
                         ? "border-pastel-mint-300 dark:border-pastel-mint-400/40 focus:border-pastel-mint-400 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-                        : "border-slate-200 dark:border-slate-700 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                        : "border-slate-200 dark:border-carbon-700 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
+                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="h-3.5 w-3.5" />
@@ -579,16 +579,16 @@ export const ProfileManagement: React.FC = () => {
       </div>
 
       {/* Card 3: RBAC Role & Access Transparency (Read-Only) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
             <Shield className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
               Role & Permissions Matrix
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-500 dark:text-carbon-400">
               Your authorized operational privileges inside NexusForge Agency.
             </p>
           </div>
@@ -604,8 +604,8 @@ export const ProfileManagement: React.FC = () => {
                 Active
               </span>
             </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">Task Board</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Task Board</h4>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
               Create, review, and collaborate on agency deliverables.
             </p>
           </div>
@@ -615,7 +615,7 @@ export const ProfileManagement: React.FC = () => {
             className={`rounded-md border p-4 transition-all ${
               role === "admin" || role === "ceo" || role === "sales_manager"
                 ? "border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/50 dark:bg-pastel-sky-500/10 hover:bg-pastel-sky-50 dark:hover:bg-pastel-sky-500/15"
-                : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 opacity-60"
+                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -626,13 +626,13 @@ export const ProfileManagement: React.FC = () => {
                   Active
                 </span>
               ) : (
-                <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
                   Locked
                 </span>
               )}
             </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">Sales CRM</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Sales CRM</h4>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
               Client acquisition tracking and proposal pipelines.
             </p>
           </div>
@@ -642,7 +642,7 @@ export const ProfileManagement: React.FC = () => {
             className={`rounded-md border p-4 transition-all ${
               role === "admin"
                 ? "border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/50 dark:bg-pastel-mint-500/10 hover:bg-pastel-mint-50 dark:hover:bg-pastel-mint-500/15"
-                : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 opacity-60"
+                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -653,13 +653,13 @@ export const ProfileManagement: React.FC = () => {
                   Active
                 </span>
               ) : (
-                <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
                   Admin Only
                 </span>
               )}
             </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">Website CMS</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Website CMS</h4>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
               Publish blog posts, portfolio items, and landing copy.
             </p>
           </div>
@@ -669,7 +669,7 @@ export const ProfileManagement: React.FC = () => {
             className={`rounded-md border p-4 transition-all ${
               role === "admin"
                 ? "border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/50 dark:bg-pastel-peach-500/10 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/15"
-                : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 opacity-60"
+                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -680,13 +680,13 @@ export const ProfileManagement: React.FC = () => {
                   Active
                 </span>
               ) : (
-                <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
                   Admin Only
                 </span>
               )}
             </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">Team RBAC</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Team RBAC</h4>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
               Provision agency users and manage access roles.
             </p>
           </div>

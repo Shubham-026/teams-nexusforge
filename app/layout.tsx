@@ -37,7 +37,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans antialiased bg-[#FAF9FD] text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+      <body className="font-sans antialiased bg-[#FAF9FD] text-slate-800 dark:bg-carbon-950 dark:text-carbon-100 transition-colors duration-200">
         <VideoLoader />
         <ThemeProvider>
           <AuthProvider>
