@@ -23,21 +23,21 @@ const ToastContext = createContext<ToastContextType>({} as ToastContextType);
 
 const toastStyles: Record<ToastType, { bg: string; border: string; text: string; icon: any }> = {
   success: {
-    bg: "bg-pastel-mint-50",
-    border: "border-pastel-mint-200",
-    text: "text-pastel-mint-500",
+    bg: "bg-pastel-mint-50 dark:bg-slate-900",
+    border: "border-pastel-mint-200 dark:border-pastel-mint-400/40",
+    text: "text-pastel-mint-500 dark:text-pastel-mint-300",
     icon: CheckCircle2,
   },
   error: {
-    bg: "bg-pastel-peach-50",
-    border: "border-pastel-peach-200",
-    text: "text-pastel-peach-500",
+    bg: "bg-pastel-peach-50 dark:bg-slate-900",
+    border: "border-pastel-peach-200 dark:border-pastel-peach-400/40",
+    text: "text-pastel-peach-500 dark:text-pastel-peach-300",
     icon: AlertCircle,
   },
   info: {
-    bg: "bg-pastel-lavender-50",
-    border: "border-pastel-lavender-200",
-    text: "text-pastel-lavender-500",
+    bg: "bg-pastel-lavender-50 dark:bg-slate-900",
+    border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/40",
+    text: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
     icon: Info,
   },
 };
@@ -80,20 +80,20 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               key={t.id}
               className={`pointer-events-auto flex items-start gap-3 rounded-lg border ${style.border} ${style.bg} p-3.5 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:scale-[1.02]`}
             >
-              <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${style.border} bg-white ${style.text}`}>
+              <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${style.border} bg-white dark:bg-slate-800 ${style.text}`}>
                 <Icon className="h-3.5 w-3.5" />
               </div>
 
               <div className="flex-1">
-                <p className="text-xs font-semibold text-slate-800">{t.title}</p>
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{t.title}</p>
                 {t.message && (
-                  <p className="mt-0.5 text-[11px] text-slate-500 leading-relaxed">{t.message}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{t.message}</p>
                 )}
               </div>
 
               <button
                 onClick={() => removeToast(t.id)}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-slate-400 hover:text-slate-600 hover:bg-white/60 transition-colors"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
