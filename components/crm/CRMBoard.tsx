@@ -35,6 +35,7 @@ export const CRMBoard: React.FC = () => {
   const [leads, setLeads] = useState<CRMLead[]>([]);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mobileStage, setMobileStage] = useState<"all" | LeadStatus>("all");
 
   // New Lead Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -126,12 +127,12 @@ export const CRMBoard: React.FC = () => {
   const wonValue = wonDeals.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
               Sales CRM & Lead Pipeline
             </h1>
             <span className="rounded-md border border-pastel-sky-200 bg-pastel-sky-50 px-2 py-0.5 text-xs font-semibold text-pastel-sky-600">
@@ -145,7 +146,7 @@ export const CRMBoard: React.FC = () => {
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-md border border-pastel-sky-300 bg-pastel-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-sky-400 hover:shadow-md active:scale-95"
+          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-sky-300 bg-pastel-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-sky-400 hover:shadow-md active:scale-95"
         >
           <Plus className="h-4 w-4" />
           <span>Add Prospective Client</span>
@@ -194,16 +195,49 @@ export const CRMBoard: React.FC = () => {
         </div>
       </div>
 
+      {/* Mobile Stage Switcher Pills */}
+      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => setMobileStage("all")}
+          className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
+            mobileStage === "all"
+              ? "border-pastel-sky-400 bg-pastel-sky-50 text-pastel-sky-600 shadow-soft-sm"
+              : "border-slate-200 bg-white text-slate-600"
+          }`}
+        >
+          All Stages ({leads.length})
+        </button>
+        {PIPELINE_COLUMNS.map((col) => {
+          const count = leads.filter((l) => l.status === col.id).length;
+          return (
+            <button
+              type="button"
+              key={col.id}
+              onClick={() => setMobileStage(col.id)}
+              className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
+                mobileStage === col.id
+                  ? "border-pastel-sky-400 bg-pastel-sky-50 text-pastel-sky-600 shadow-soft-sm"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
+            >
+              {col.title} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       {/* Pipeline Columns */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         {PIPELINE_COLUMNS.map((col) => {
           const colLeads = leads.filter((l) => l.status === col.id);
           const colValue = colLeads.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
+          const isHiddenOnMobile = mobileStage !== "all" && mobileStage !== col.id;
 
           return (
             <div
               key={col.id}
-              className="flex flex-col rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 shadow-soft-sm min-h-[500px]"
+              className={`${isHiddenOnMobile ? "hidden lg:flex" : "flex"} flex-col rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 shadow-soft-sm min-h-[150px] lg:min-h-[500px]`}
             >
               {/* Column Header */}
               <div className="flex items-center justify-between border-b border-slate-200/80 pb-2 mb-3">
@@ -302,11 +336,11 @@ export const CRMBoard: React.FC = () => {
 
       {/* Add Lead Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-soft-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-soft-lg">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-sky-200 bg-pastel-sky-100 text-pastel-sky-500 shadow-soft-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 bg-pastel-sky-100 text-pastel-sky-500 shadow-soft-sm">
                   <Briefcase className="h-4 w-4" />
                 </div>
                 <div>
@@ -339,7 +373,7 @@ export const CRMBoard: React.FC = () => {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Acme FinTech Corp"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100"
                   />
                 </div>
               </div>
@@ -356,12 +390,12 @@ export const CRMBoard: React.FC = () => {
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
                     placeholder="e.g. Sarah Jenkins (Head of Marketing)"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Email Address
@@ -372,7 +406,7 @@ export const CRMBoard: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="sarah@acme.com"
-                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
 
@@ -385,7 +419,7 @@ export const CRMBoard: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 555-0192"
-                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -404,7 +438,7 @@ export const CRMBoard: React.FC = () => {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="5000"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -416,7 +450,7 @@ export const CRMBoard: React.FC = () => {
                 <select
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                 >
                   <option value="">Unassigned</option>
                   {members.map((m) => (
@@ -436,7 +470,7 @@ export const CRMBoard: React.FC = () => {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Website redesign and custom CRM automation scope..."
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                 />
               </div>
 

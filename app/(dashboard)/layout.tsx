@@ -11,20 +11,26 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <AuthGuard>
-      <div className="flex h-screen w-full overflow-hidden bg-[#FAF9FD] text-slate-800 antialiased">
-        {/* Fixed Unscrollable Sidebar */}
-        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+      <div className="flex h-[100dvh] w-full overflow-hidden bg-[#FAF9FD] text-slate-800 antialiased">
+        {/* Responsive Sidebar (Mobile Drawer + Desktop Fixed) */}
+        <Sidebar
+          collapsed={collapsed}
+          onToggle={() => setCollapsed(!collapsed)}
+          mobileOpen={mobileOpen}
+          onMobileClose={() => setMobileOpen(false)}
+        />
 
         {/* Main Content Area */}
-        <div className="flex flex-1 flex-col h-screen min-w-0 overflow-hidden">
+        <div className="flex flex-1 flex-col h-[100dvh] min-w-0 overflow-hidden">
           {/* Top Header */}
-          <Header />
+          <Header onMenuClick={() => setMobileOpen(true)} />
 
           {/* Page Body */}
-          <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
         </div>

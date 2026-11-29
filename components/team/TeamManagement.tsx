@@ -273,8 +273,8 @@ export const TeamManagement: React.FC = () => {
       {/* Header Banner */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
               Team & Role Governance
             </h1>
             <span className="rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 px-2 py-0.5 text-xs font-semibold text-pastel-lavender-500">
@@ -290,7 +290,7 @@ export const TeamManagement: React.FC = () => {
         {activeTab === "members" && (
           <button
             onClick={handleOpenModal}
-            className="flex items-center gap-2 rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 bg-pastel-lavender-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
           >
             <UserPlus className="h-4 w-4" />
             <span>Provision New Member</span>
@@ -299,10 +299,10 @@ export const TeamManagement: React.FC = () => {
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 border-b border-slate-200/80">
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200/80">
         <button
           onClick={() => setActiveTab("members")}
-          className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-all ${
+          className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
             activeTab === "members"
               ? "border-pastel-lavender-500 text-pastel-lavender-600 bg-pastel-lavender-50/50"
               : "border-transparent text-slate-500 hover:text-slate-800"
@@ -315,7 +315,7 @@ export const TeamManagement: React.FC = () => {
         {canManageRoles && (
           <button
             onClick={() => setActiveTab("roles")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-all ${
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
               activeTab === "roles"
                 ? "border-pastel-lavender-500 text-pastel-lavender-600 bg-pastel-lavender-50/50"
                 : "border-transparent text-slate-500 hover:text-slate-800"
@@ -337,7 +337,7 @@ export const TeamManagement: React.FC = () => {
         /* TAB CONTENT: Team Members Directory */
         <div className="space-y-6">
           {/* Role Distribution Stats */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-lg border border-pastel-lavender-200 bg-pastel-lavender-50/70 p-3 shadow-soft-sm">
               <div className="flex items-center justify-between text-xs font-medium text-slate-600">
                 <span>Admins / CTO</span>
@@ -378,7 +378,7 @@ export const TeamManagement: React.FC = () => {
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 shadow-soft-sm">
+            <div className="col-span-2 sm:col-span-1 rounded-lg border border-slate-200 bg-slate-50/70 p-3 shadow-soft-sm">
               <div className="flex items-center justify-between text-xs font-medium text-slate-600">
                 <span>Total Members</span>
                 <Users className="h-3.5 w-3.5 text-slate-500" />
@@ -389,14 +389,14 @@ export const TeamManagement: React.FC = () => {
 
           {/* Filter & Search Bar */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 max-w-sm">
+            <div className="relative flex-1 sm:max-w-sm">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search member name or email..."
-                className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
               />
             </div>
 
@@ -404,7 +404,7 @@ export const TeamManagement: React.FC = () => {
             <div className="flex items-center gap-1 overflow-x-auto rounded-md border border-slate-200 bg-white p-1 text-xs shadow-soft-sm">
               <button
                 onClick={() => setRoleFilter("all")}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-all ${
                   roleFilter === "all"
                     ? "bg-pastel-lavender-100 text-pastel-lavender-600 font-semibold"
                     : "text-slate-500 hover:text-slate-800"
@@ -416,7 +416,7 @@ export const TeamManagement: React.FC = () => {
                 <button
                   key={r.id}
                   onClick={() => setRoleFilter(r.id)}
-                  className={`rounded px-2.5 py-1 text-xs font-medium capitalize transition-all ${
+                  className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium capitalize transition-all ${
                     roleFilter === r.id
                       ? "bg-pastel-lavender-100 text-pastel-lavender-600 font-semibold"
                       : "text-slate-500 hover:text-slate-800"
@@ -428,9 +428,116 @@ export const TeamManagement: React.FC = () => {
             </div>
           </div>
 
-          {/* Members Table */}
+          {/* Members Directory: Mobile Cards + Desktop Table */}
           <div className="rounded-lg border border-slate-200/80 bg-white shadow-soft-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card List */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {loading ? (
+                <div className="py-12 text-center text-xs text-slate-400">
+                  Loading team members...
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="py-12 text-center text-xs text-slate-400">
+                  No team members found matching your search.
+                </div>
+              ) : (
+                filtered.map((member) => {
+                  const isCurrent = member.id === currentUser?.uid;
+                  const matchedRole = customRoles.find((r) => r.id === member.role);
+
+                  return (
+                    <div key={member.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 font-semibold text-pastel-lavender-500 shadow-soft-sm text-xs">
+                            {member.avatar_initials}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 text-sm">
+                              <span className="truncate">{member.name}</span>
+                              {isCurrent && (
+                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.2 text-[9px] text-slate-500 font-medium">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                            <p className="font-mono text-xs text-slate-500 break-all">
+                              {member.email}
+                            </p>
+                          </div>
+                        </div>
+
+                        {isCurrent ? (
+                          <span className="shrink-0 text-[10px] text-slate-400 font-medium italic">
+                            Protected
+                          </span>
+                        ) : deleteConfirmId === member.id ? (
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              onClick={() => handleDeleteUser(member.id, member.name, member.email)}
+                              className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              onClick={() => setDeleteConfirmId(null)}
+                              className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-500"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setDeleteConfirmId(member.id)}
+                            title="Remove team member"
+                            className="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <select
+                          value={member.role}
+                          disabled={isCurrent}
+                          onChange={(e) =>
+                            handleRoleChange(member.id, e.target.value as UserRole, member.email)
+                          }
+                          className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all ${roleBadgeStyle(
+                            member.role
+                          )} focus:outline-none disabled:opacity-80`}
+                        >
+                          {customRoles.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.name}
+                            </option>
+                          ))}
+                        </select>
+
+                        <div className="text-[11px] text-slate-500">
+                          {member.role === "admin"
+                            ? "Full Access • CMS • RBAC"
+                            : member.role === "ceo"
+                            ? "Executive • Tasks • CRM"
+                            : [
+                                matchedRole?.can_access_tasks && "Tasks",
+                                matchedRole?.can_access_crm && "CRM",
+                                matchedRole?.can_access_cms && "CMS",
+                                matchedRole?.can_manage_team && "Team",
+                              ]
+                                .filter(Boolean)
+                                .join(" • ") || "Restricted Access"}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
@@ -581,12 +688,12 @@ export const TeamManagement: React.FC = () => {
 
       {/* Provision User Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-soft-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-soft-lg">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 text-pastel-lavender-500 shadow-soft-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 text-pastel-lavender-500 shadow-soft-sm">
                   <UserPlus className="h-4 w-4" />
                 </div>
                 <div>
@@ -620,7 +727,7 @@ export const TeamManagement: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Vikram Malhotra"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                   />
                 </div>
               </div>
@@ -637,7 +744,7 @@ export const TeamManagement: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="e.g. vikram@nexusforgeagency.in"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                   />
                 </div>
               </div>
@@ -659,7 +766,7 @@ export const TeamManagement: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-10 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                    className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                   />
                   <button
                     type="button"
@@ -691,7 +798,7 @@ export const TeamManagement: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className={`w-full rounded-md border bg-white pl-9 pr-10 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-md border bg-white pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 placeholder-slate-400 shadow-soft-sm focus:outline-none focus:ring-2 ${
                       passwordsMismatch
                         ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
                         : passwordsMatch
@@ -737,7 +844,7 @@ export const TeamManagement: React.FC = () => {
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-800 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100"
                 >
                   {customRoles.map((r) => (
                     <option key={r.id} value={r.id}>

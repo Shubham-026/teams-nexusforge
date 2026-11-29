@@ -3,10 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldCheck, Menu } from "lucide-react";
 import { UserRole } from "@/lib/types";
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onMenuClick?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const { user, role, teamMember, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -46,26 +50,38 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-slate-200/80 bg-white/90 px-6 backdrop-blur-md">
-      {/* Agency Path / Context indicator */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 px-2.5 py-1 text-xs font-medium text-slate-700">
-          <ShieldCheck className="h-3.5 w-3.5 text-pastel-lavender-500" />
-          <span>Internal Agency Environment</span>
+    <header className="sticky top-0 z-10 flex h-16 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-3 sm:px-6 backdrop-blur-md">
+      {/* Left: Mobile Menu Button & Agency Path / Context indicator */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 transition-all hover:bg-white hover:text-slate-900 active:scale-95 md:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
+
+        <div className="flex items-center gap-1.5 sm:gap-2 rounded-md border border-pastel-lavender-200 bg-pastel-lavender-50 px-2 sm:px-2.5 py-1 text-xs font-medium text-slate-700 min-w-0">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-pastel-lavender-500" />
+          <span className="truncate hidden sm:inline">Internal Agency Environment</span>
+          <span className="truncate sm:hidden font-semibold text-slate-800">NexusForge</span>
         </div>
-        <span className="hidden text-xs text-slate-400 sm:inline-block">/</span>
-        <span className="hidden font-mono text-xs text-slate-500 sm:inline-block">
+        <span className="hidden text-xs text-slate-400 lg:inline-block">/</span>
+        <span className="hidden font-mono text-xs text-slate-500 lg:inline-block">
           teams.nexusforgeagency.in
         </span>
       </div>
 
       {/* Right controls: User profile & Logout */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Firebase Authenticated User Card -> Links to /profile */}
         <Link
           href="/profile"
           title="Manage your profile & password settings"
-          className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-1.5 pr-3 transition-all duration-300 hover:scale-[1.02] hover:bg-white hover:border-pastel-lavender-300 hover:shadow-soft-sm active:scale-95"
+          className="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-1.5 md:pr-3 transition-all duration-300 hover:scale-[1.02] hover:bg-white hover:border-pastel-lavender-300 hover:shadow-soft-sm active:scale-95"
         >
           {/* Strict soft square avatar (no rounded-full) */}
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-pastel-mint-100 border border-pastel-mint-200 text-xs font-semibold text-pastel-mint-500 shadow-soft-sm">
