@@ -299,7 +299,7 @@ export const TeamManagement: React.FC = () => {
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200/80">
+      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-slate-200/80">
         <button
           onClick={() => setActiveTab("members")}
           className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${

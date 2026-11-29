@@ -385,7 +385,7 @@ export const KanbanBoard: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {/* Mobile Stage Switcher Pills */}
-          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button
               type="button"
               onClick={() => setMobileStage("all")}

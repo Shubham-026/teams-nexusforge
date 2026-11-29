@@ -196,7 +196,7 @@ export const CRMBoard: React.FC = () => {
       </div>
 
       {/* Mobile Stage Switcher Pills */}
-      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button
           type="button"
           onClick={() => setMobileStage("all")}

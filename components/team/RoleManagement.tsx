@@ -349,16 +349,16 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   </span>
 
                   {/* 1. Tasks Board */}
-                  <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <Kanban className="h-3.5 w-3.5 text-slate-500" />
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Kanban className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                       <span className="text-xs font-medium text-slate-700">Task Board & Kanban</span>
                     </div>
                     <button
                       type="button"
                       disabled={isRoleAdmin}
                       onClick={() => handleTogglePermission(role.id, "can_access_tasks")}
-                      className={`flex h-5 w-9 items-center rounded-md transition-colors ${
+                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_tasks
                           ? "bg-pastel-mint-400 justify-end pr-1"
                           : "bg-slate-300 justify-start pl-1"
@@ -369,16 +369,16 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   </div>
 
                   {/* 2. Sales CRM */}
-                  <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <Briefcase className="h-3.5 w-3.5 text-pastel-sky-500" />
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Briefcase className="h-3.5 w-3.5 shrink-0 text-pastel-sky-500" />
                       <span className="text-xs font-medium text-slate-700">Sales CRM & Client Outreach</span>
                     </div>
                     <button
                       type="button"
                       disabled={isRoleAdmin}
                       onClick={() => handleTogglePermission(role.id, "can_access_crm")}
-                      className={`flex h-5 w-9 items-center rounded-md transition-colors ${
+                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_crm
                           ? "bg-pastel-sky-400 justify-end pr-1"
                           : "bg-slate-300 justify-start pl-1"
@@ -389,10 +389,10 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   </div>
 
                   {/* 3. Website CMS (CTO core technical functionality) */}
-                  <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-3.5 w-3.5 text-pastel-lavender-500" />
-                      <div>
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-pastel-lavender-500" />
+                      <div className="min-w-0">
                         <span className="text-xs font-medium text-slate-700 block">
                           Website CMS (Core Technical)
                         </span>
@@ -416,7 +416,7 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                           : "Toggle CMS access"
                       }
                       onClick={() => handleTogglePermission(role.id, "can_access_cms")}
-                      className={`flex h-5 w-9 items-center rounded-md transition-colors ${
+                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_cms
                           ? "bg-pastel-lavender-400 justify-end pr-1"
                           : "bg-slate-300 justify-start pl-1"
@@ -427,16 +427,16 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   </div>
 
                   {/* 4. Team User Provisioning */}
-                  <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 text-pastel-peach-500" />
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50/50 px-3 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Users className="h-3.5 w-3.5 shrink-0 text-pastel-peach-500" />
                       <span className="text-xs font-medium text-slate-700">Team User Management</span>
                     </div>
                     <button
                       type="button"
                       disabled={isRoleAdmin || isRoleCEO}
                       onClick={() => handleTogglePermission(role.id, "can_manage_team")}
-                      className={`flex h-5 w-9 items-center rounded-md transition-colors ${
+                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_manage_team
                           ? "bg-pastel-peach-400 justify-end pr-1"
                           : "bg-slate-300 justify-start pl-1"
