@@ -10,6 +10,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        carbon: {
+          50: "#FAFAFA",
+          100: "#F4F4F5",
+          200: "#E4E4E7",
+          300: "#D4D4D8",
+          400: "#A1A1AA",
+          500: "#71717A",
+          600: "#404048",
+          700: "#2A2A30",
+          800: "#1C1C20",
+          900: "#111114",
+          950: "#08080A",
+        },
         pastel: {
           lavender: {
             50: "#FAF9FE",

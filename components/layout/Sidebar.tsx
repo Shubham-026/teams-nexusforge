@@ -51,7 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
       case "mint":
         return "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30";
       default:
-        return "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+        return "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700";
     }
   };
 
@@ -64,20 +64,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
   return (
     <aside
-      className={`hidden md:flex sticky top-0 z-30 h-[100dvh] shrink-0 flex-col border-r border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm transition-all duration-300 ease-in-out select-none ${
+      className={`hidden md:flex sticky top-0 z-30 h-[100dvh] shrink-0 flex-col border-r border-slate-200/80 dark:border-carbon-800 bg-white/95 dark:bg-carbon-900/95 backdrop-blur-sm transition-all duration-300 ease-in-out select-none ${
         collapsed ? "w-20" : "w-64"
       }`}
     >
       {/* Brand Header */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 dark:border-carbon-800 px-4">
         {!collapsed ? (
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm font-semibold text-slate-800 dark:text-slate-100 tracking-tight">NexusForge</h1>
-              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Team Workspace</p>
+              <h1 className="text-sm font-semibold text-slate-800 dark:text-carbon-100 tracking-tight">NexusForge</h1>
+              <p className="text-[11px] font-medium text-slate-400 dark:text-carbon-500">Team Workspace</p>
             </div>
           </div>
         ) : (
@@ -90,7 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
         <button
           onClick={onToggle}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all duration-300 hover:scale-[1.02] hover:bg-white dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-white hover:shadow-sm active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 text-slate-500 dark:text-carbon-400 transition-all duration-300 hover:scale-[1.02] hover:bg-white dark:hover:bg-carbon-700 hover:text-slate-800 dark:hover:text-white hover:shadow-sm active:scale-95"
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
@@ -101,7 +101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
         <div className="px-2 pb-2">
           {!collapsed && (
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500">
                 Agency Modules
               </p>
               <span
@@ -160,15 +160,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
       {/* User Role Card & Agency Subdomain - Pinned at bottom */}
       {!collapsed && (
-        <div className="shrink-0 space-y-2 border-t border-slate-100/80 dark:border-slate-800 p-3">
+        <div className="shrink-0 space-y-2 border-t border-slate-100/80 dark:border-carbon-800 p-3">
           {/* Active Role Card */}
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 text-xs">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 dark:border-carbon-800 bg-slate-50/70 dark:bg-carbon-800/60 p-2.5 text-xs">
             <Shield className="h-4 w-4 text-pastel-lavender-500 dark:text-pastel-lavender-300 shrink-0" />
             <div className="truncate">
-              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              <p className="text-[10px] font-semibold text-slate-400 dark:text-carbon-500 uppercase tracking-wider">
                 Current Role
               </p>
-              <p className="font-semibold text-slate-800 dark:text-slate-100 text-xs truncate">
+              <p className="font-semibold text-slate-800 dark:text-carbon-100 text-xs truncate">
                 {roleDisplayName}
               </p>
             </div>
@@ -176,14 +176,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
           {/* Environment Portal Badge */}
           <div className="rounded-lg border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/70 dark:bg-pastel-peach-500/10 p-3 transition-all duration-300 hover:scale-[1.02] hover:shadow-soft-md">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-carbon-100">
               <span className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-sm bg-pastel-mint-400" />
                 Live Agency Portal
               </span>
-              <ExternalLink className="h-3 w-3 text-slate-400 dark:text-slate-500" />
+              <ExternalLink className="h-3 w-3 text-slate-400 dark:text-carbon-500" />
             </div>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono">teams.nexusforgeagency.in</p>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 font-mono">teams.nexusforgeagency.in</p>
           </div>
         </div>
       )}

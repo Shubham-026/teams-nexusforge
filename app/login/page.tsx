@@ -73,14 +73,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden bg-gradient-to-br from-pastel-lavender-50 via-[#FAF9FD] to-pastel-mint-50/40 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 p-4 transition-colors duration-200">
+    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden bg-gradient-to-br from-pastel-lavender-50 via-[#FAF9FD] to-pastel-mint-50/40 dark:from-carbon-950 dark:via-carbon-950 dark:to-carbon-900 p-4 transition-colors duration-200">
       {/* Dark Mode Toggle (Strict icon button, no emojis) */}
       <button
         type="button"
         onClick={toggleTheme}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="fixed top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-amber-300 shadow-soft-sm backdrop-blur-md transition-all hover:bg-white dark:hover:bg-slate-800 active:scale-95"
+        className="fixed top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white/90 dark:bg-carbon-900/90 text-slate-600 dark:text-amber-300 shadow-soft-sm backdrop-blur-md transition-all hover:bg-white dark:hover:bg-carbon-800 active:scale-95"
       >
         {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
@@ -93,21 +93,21 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full max-w-md">
         {/* Login Card: Strict soft square (rounded-lg) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-5 sm:p-8 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:shadow-lg">
+        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white/95 dark:bg-carbon-900/95 p-5 sm:p-8 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:shadow-lg">
           {/* Agency Badge & Brand */}
           <div className="flex flex-col items-center text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm transition-all duration-300 hover:scale-[1.02]">
               <Sparkles className="h-6 w-6" />
             </div>
 
-            <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-800 dark:text-carbon-100">
               NexusForge Agency
             </h1>
-            <div className="mt-1 flex items-center gap-1.5 rounded-md border border-slate-200/70 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-1 flex items-center gap-1.5 rounded-md border border-slate-200/70 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-400">
               <Shield className="h-3 w-3 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
               <span>teams.nexusforgeagency.in</span>
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-slate-500 dark:text-carbon-400">
               Sign in with your verified team credentials
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function LoginPage() {
               onClick={handleGoogleAuth}
               disabled={submitting}
               type="button"
-              className="flex w-full items-center justify-center gap-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-100 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 dark:hover:bg-slate-700/80 hover:shadow-md active:scale-95 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-3 rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-carbon-100 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 dark:hover:bg-carbon-700/80 hover:shadow-md active:scale-95 disabled:opacity-50"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path
@@ -152,10 +152,10 @@ export default function LoginPage() {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200/80 dark:border-slate-800" />
+              <div className="w-full border-t border-slate-200/80 dark:border-carbon-800" />
             </div>
             <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
-              <span className="bg-white dark:bg-slate-900 px-3 font-medium text-slate-400 dark:text-slate-500">
+              <span className="bg-white dark:bg-carbon-900 px-3 font-medium text-slate-400 dark:text-carbon-500">
                 or sign in with agency email
               </span>
             </div>
@@ -164,40 +164,40 @@ export default function LoginPage() {
           {/* Form */}
           <form onSubmit={handleEmailAuth} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                 Agency Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@nexusforgeagency.in"
-                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-10 py-2 text-base sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                  className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300 transition-colors"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
@@ -221,10 +221,10 @@ export default function LoginPage() {
           </form>
 
           {/* Strict Notice: No Public Registration */}
-          <div className="mt-6 flex items-start gap-2 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 p-3 text-slate-500 dark:text-slate-400">
-            <LockKeyhole className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 mt-0.5" />
+          <div className="mt-6 flex items-start gap-2 rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50/80 dark:bg-carbon-800/60 p-3 text-slate-500 dark:text-carbon-400">
+            <LockKeyhole className="h-4 w-4 shrink-0 text-slate-400 dark:text-carbon-500 mt-0.5" />
             <div className="text-[11px] leading-relaxed">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">Internal Agency Environment:</span>
+              <span className="font-semibold text-slate-700 dark:text-carbon-200">Internal Agency Environment:</span>
               <br />
               Public account registration is disabled. Member accounts are provisioned exclusively by the Agency Admin / CTO.
             </div>
@@ -232,7 +232,7 @@ export default function LoginPage() {
         </div>
 
         {/* Footer info */}
-        <p className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        <p className="mt-6 text-center text-xs text-slate-400 dark:text-carbon-500">
           NexusForge Agency Workspace • Protected by Role-Based Access Control (RBAC)
         </p>
       </div>

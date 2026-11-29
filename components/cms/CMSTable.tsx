@@ -66,9 +66,9 @@ const statusBadges: Record<ContentStatus, { label: string; bg: string; text: str
   },
   draft: {
     label: "Draft",
-    bg: "bg-slate-100 dark:bg-slate-800",
-    text: "text-slate-600 dark:text-slate-300",
-    border: "border-slate-200 dark:border-slate-700",
+    bg: "bg-slate-100 dark:bg-carbon-800",
+    text: "text-slate-600 dark:text-carbon-300",
+    border: "border-slate-200 dark:border-carbon-700",
   },
 };
 
@@ -225,10 +225,10 @@ export const CMSTable: React.FC = () => {
       {/* Top action and filter bar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-carbon-100">
             Agency Website Content CMS
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-carbon-400">
             Publish blog articles, portfolio showcases, and landing page assets for nexusforgeagency.in
           </p>
         </div>
@@ -236,13 +236,13 @@ export const CMSTable: React.FC = () => {
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           {/* Search box with strict soft square */}
           <div className="relative w-full sm:w-56">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
             <input
               type="text"
               placeholder="Search title or slug..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 text-base sm:text-xs text-slate-700 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
+              className="h-9 w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 pl-8 pr-3 text-base sm:text-xs text-slate-700 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
             />
           </div>
 
@@ -251,7 +251,7 @@ export const CMSTable: React.FC = () => {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-slate-200 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
+              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-carbon-200 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
             >
               <option value="">All Categories</option>
               <option value="blog">Blog Posts</option>
@@ -264,7 +264,7 @@ export const CMSTable: React.FC = () => {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-slate-200 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
+              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-carbon-200 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
             >
               <option value="">All Statuses</option>
               <option value="published">Published</option>
@@ -310,9 +310,9 @@ export const CMSTable: React.FC = () => {
           accent="mint"
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
+        <div className="overflow-hidden rounded-lg border border-slate-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
           {/* Mobile Card List */}
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
+          <div className="divide-y divide-slate-100 dark:divide-carbon-800 md:hidden">
             {filteredItems.map((item) => {
               const typeStyle = typeBadges[item.type] || typeBadges.blog;
               const statusStyle = statusBadges[item.status] || statusBadges.draft;
@@ -321,10 +321,10 @@ export const CMSTable: React.FC = () => {
                 <div key={item.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                      <p className="text-sm font-semibold text-slate-800 dark:text-carbon-100 leading-snug">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 font-mono text-xs text-slate-400 dark:text-slate-500 truncate">
+                      <p className="mt-0.5 font-mono text-xs text-slate-400 dark:text-carbon-500 truncate">
                         /{item.slug}
                       </p>
                     </div>
@@ -332,14 +332,14 @@ export const CMSTable: React.FC = () => {
                       <button
                         onClick={() => openEditModal(item)}
                         title="Edit content"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 transition-all hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleDelete(item.id)}
                         title="Delete content"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all hover:border-pastel-peach-300 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 transition-all hover:border-pastel-peach-300 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -359,10 +359,10 @@ export const CMSTable: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
-                    <span className="font-medium text-slate-600 dark:text-slate-300">{item.author_name}</span>
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-carbon-400 pt-1">
+                    <span className="font-medium text-slate-600 dark:text-carbon-300">{item.author_name}</span>
                     <div className="flex items-center gap-1">
-                      <Eye className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                      <Eye className="h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
                       <span>{item.views_count.toLocaleString()} views</span>
                     </div>
                   </div>
@@ -375,7 +375,7 @@ export const CMSTable: React.FC = () => {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-slate-100 dark:border-carbon-800 bg-slate-50/70 dark:bg-carbon-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-carbon-400">
                   <th className="py-3.5 pl-6 pr-4">Content Item & Slug</th>
                   <th className="px-4 py-3.5">Category</th>
                   <th className="px-4 py-3.5">Status</th>
@@ -384,7 +384,7 @@ export const CMSTable: React.FC = () => {
                   <th className="py-3.5 pl-4 pr-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-carbon-800 text-sm">
                 {filteredItems.map((item) => {
                   const typeStyle = typeBadges[item.type] || typeBadges.blog;
                   const statusStyle = statusBadges[item.status] || statusBadges.draft;
@@ -392,15 +392,15 @@ export const CMSTable: React.FC = () => {
                   return (
                     <tr
                       key={item.id}
-                      className="group transition-all duration-300 hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
+                      className="group transition-all duration-300 hover:bg-slate-50/70 dark:hover:bg-carbon-800/50"
                     >
                       {/* Title and slug */}
                       <td className="py-4 pl-6 pr-4">
                         <div className="flex flex-col">
-                          <span className="font-semibold text-slate-800 dark:text-slate-100 group-hover:text-pastel-lavender-500 dark:group-hover:text-pastel-lavender-300 transition-colors">
+                          <span className="font-semibold text-slate-800 dark:text-carbon-100 group-hover:text-pastel-lavender-500 dark:group-hover:text-pastel-lavender-300 transition-colors">
                             {item.title}
                           </span>
-                          <span className="mt-0.5 font-mono text-xs text-slate-400 dark:text-slate-500">
+                          <span className="mt-0.5 font-mono text-xs text-slate-400 dark:text-carbon-500">
                             /{item.slug}
                           </span>
                         </div>
@@ -425,14 +425,14 @@ export const CMSTable: React.FC = () => {
                       </td>
 
                       {/* Author */}
-                      <td className="px-4 py-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 font-medium">
+                      <td className="px-4 py-4 whitespace-nowrap text-xs text-slate-600 dark:text-carbon-300 font-medium">
                         {item.author_name}
                       </td>
 
                       {/* Metrics / Views */}
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                          <Eye className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-carbon-400">
+                          <Eye className="h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
                           <span>{item.views_count.toLocaleString()} views</span>
                         </div>
                       </td>
@@ -443,14 +443,14 @@ export const CMSTable: React.FC = () => {
                           <button
                             onClick={() => openEditModal(item)}
                             title="Edit content"
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300 hover:shadow-soft-sm"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300 hover:shadow-soft-sm"
                           >
                             <Edit2 className="h-3.5 w-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
                             title="Delete content"
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-peach-300 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300 hover:shadow-soft-sm"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-peach-300 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300 hover:shadow-soft-sm"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

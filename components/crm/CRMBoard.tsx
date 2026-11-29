@@ -132,14 +132,14 @@ export const CRMBoard: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-carbon-100">
               Sales CRM & Lead Pipeline
             </h1>
             <span className="rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 px-2 py-0.5 text-xs font-semibold text-pastel-sky-600 dark:text-pastel-sky-300">
               Sales / Executive Access
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
             Client acquisition tracking, project proposals, and revenue pipeline for NexusForge Agency.
           </p>
         </div>
@@ -155,25 +155,25 @@ export const CRMBoard: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-slate-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div className="rounded-lg border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
             <span>Total Pipeline Value</span>
             <TrendingUp className="h-4 w-4 text-pastel-sky-500 dark:text-pastel-sky-300" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
             ₹{totalPipelineValue.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-carbon-400 font-medium">
             Across {leads.length} active opportunities
           </p>
         </div>
 
-        <div className="rounded-lg border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/70 dark:bg-slate-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div className="rounded-lg border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
             <span>Closed Won Revenue</span>
             <CheckCircle className="h-4 w-4 text-pastel-mint-500 dark:text-pastel-mint-300" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
             ₹{wonValue.toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-pastel-mint-600 dark:text-pastel-mint-300 font-medium">
@@ -181,15 +181,15 @@ export const CRMBoard: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/70 dark:bg-slate-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
             <span>Active Prospects</span>
             <Target className="h-4 w-4 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
             {leads.filter((l) => l.status !== "won" && l.status !== "lost").length}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-carbon-400 font-medium">
             Currently in negotiation / outreach
           </p>
         </div>
@@ -203,7 +203,7 @@ export const CRMBoard: React.FC = () => {
           className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
             mobileStage === "all"
               ? "border-pastel-sky-400 bg-pastel-sky-50 dark:bg-pastel-sky-500/20 text-pastel-sky-600 dark:text-pastel-sky-200 shadow-soft-sm"
-              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+              : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
           }`}
         >
           All Stages ({leads.length})
@@ -218,7 +218,7 @@ export const CRMBoard: React.FC = () => {
               className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
                 mobileStage === col.id
                   ? "border-pastel-sky-400 bg-pastel-sky-50 dark:bg-pastel-sky-500/20 text-pastel-sky-600 dark:text-pastel-sky-200 shadow-soft-sm"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+                  : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
               }`}
             >
               {col.title} ({count})
@@ -237,17 +237,17 @@ export const CRMBoard: React.FC = () => {
           return (
             <div
               key={col.id}
-              className={`${isHiddenOnMobile ? "hidden lg:flex" : "flex"} flex-col rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-3 shadow-soft-sm min-h-[150px] lg:min-h-[500px]`}
+              className={`${isHiddenOnMobile ? "hidden lg:flex" : "flex"} flex-col rounded-lg border border-slate-200/80 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-900/60 p-3 shadow-soft-sm min-h-[150px] lg:min-h-[500px]`}
             >
               {/* Column Header */}
-              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2 mb-3">
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-carbon-800 pb-2 mb-3">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">{col.title}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 dark:text-carbon-100">{col.title}</h3>
                   <span className={`rounded border px-1.5 py-0.2 text-[10px] font-semibold ${col.badgeBg}`}>
                     {colLeads.length}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-carbon-400">
                   ₹{colValue.toLocaleString()}
                 </span>
               </div>
@@ -255,21 +255,21 @@ export const CRMBoard: React.FC = () => {
               {/* Cards List */}
               <div className="flex-1 space-y-2.5 overflow-y-auto">
                 {colLeads.length === 0 ? (
-                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500">
+                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 dark:border-carbon-800 text-[11px] text-slate-400 dark:text-carbon-500">
                     No leads in this stage
                   </div>
                 ) : (
                   colLeads.map((lead) => (
                     <div
                       key={lead.id}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-soft-md"
+                      className="rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3.5 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-soft-md"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight">
+                          <h4 className="text-xs font-bold text-slate-800 dark:text-carbon-100 leading-tight">
                             {lead.company_name}
                           </h4>
-                          <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-400">
                             {lead.contact_person}
                           </p>
                         </div>
@@ -279,31 +279,31 @@ export const CRMBoard: React.FC = () => {
                       </div>
 
                       {/* Contact Details */}
-                      <div className="mt-2.5 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-2.5 space-y-1 text-[11px] text-slate-500 dark:text-carbon-400">
                         <div className="flex items-center gap-1.5 truncate">
-                          <Mail className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                          <Mail className="h-3 w-3 text-slate-400 dark:text-carbon-500 shrink-0" />
                           <span className="truncate">{lead.email}</span>
                         </div>
                         {lead.phone && (
                           <div className="flex items-center gap-1.5 truncate">
-                            <Phone className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                            <Phone className="h-3 w-3 text-slate-400 dark:text-carbon-500 shrink-0" />
                             <span>{lead.phone}</span>
                           </div>
                         )}
                       </div>
 
                       {lead.notes && (
-                        <p className="mt-2 rounded bg-slate-50 dark:bg-slate-800/70 p-1.5 text-[10px] text-slate-500 dark:text-slate-400 italic line-clamp-2">
+                        <p className="mt-2 rounded bg-slate-50 dark:bg-carbon-800/70 p-1.5 text-[10px] text-slate-500 dark:text-carbon-400 italic line-clamp-2">
                           "{lead.notes}"
                         </p>
                       )}
 
                       {/* Actions */}
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2 text-[10px]">
+                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-carbon-800 pt-2 text-[10px]">
                         <button
                           onClick={() => handleDeleteLead(lead.id)}
                           title="Delete opportunity"
-                          className="text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+                          className="text-slate-400 dark:text-carbon-500 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -336,25 +336,25 @@ export const CRMBoard: React.FC = () => {
 
       {/* Add Lead Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/70 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-soft-lg">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 shadow-soft-sm">
                   <Briefcase className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-carbon-100">
                     Add Prospective Client
                   </h3>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  <p className="text-[11px] text-slate-400 dark:text-carbon-500">
                     Track client acquisition in sales pipeline
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-md border border-slate-200 dark:border-slate-700 p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200"
+                className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-500 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -362,42 +362,42 @@ export const CRMBoard: React.FC = () => {
 
             <form onSubmit={handleCreateLead} className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Company / Organization Name
                 </label>
                 <div className="relative">
-                  <Building className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+                  <Building className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
                   <input
                     type="text"
                     required
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Acme FinTech Corp"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Key Contact Person
                 </label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
                   <input
                     type="text"
                     required
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
                     placeholder="e.g. Sarah Jenkins (Head of Marketing)"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                     Email Address
                   </label>
                   <input
@@ -406,12 +406,12 @@ export const CRMBoard: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="sarah@acme.com"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                     Phone / WhatsApp
                   </label>
                   <input
@@ -419,17 +419,17 @@ export const CRMBoard: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 555-0192"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Estimated Deal Value (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+                  <IndianRupee className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
                   <input
                     type="number"
                     min={0}
@@ -438,19 +438,19 @@ export const CRMBoard: React.FC = () => {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="5000"
-                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Assigned Sales Lead
                 </label>
                 <select
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                 >
                   <option value="">Unassigned</option>
                   {members.map((m) => (
@@ -462,7 +462,7 @@ export const CRMBoard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
                   Scope & Project Notes
                 </label>
                 <textarea
@@ -470,15 +470,15 @@ export const CRMBoard: React.FC = () => {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Website redesign and custom CRM automation scope..."
-                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
                 />
               </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-carbon-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                  className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
                 >
                   Cancel
                 </button>
