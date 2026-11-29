@@ -41,3 +41,12 @@ body {
   color: #1e293b;
 }
 
+/* Hide scrollbars on mobile horizontal pill navigation bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

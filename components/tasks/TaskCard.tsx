@@ -65,7 +65,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
     <div
       draggable
       onDragStart={(e) => onDragStart && onDragStart(e, task.id)}
-      className="group relative flex cursor-grab flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-4 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-pastel-lavender-300 active:cursor-grabbing"
+      className="group relative flex cursor-default md:cursor-grab flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg hover:border-pastel-lavender-300 md:active:cursor-grabbing"
     >
       <div>
         {/* Header Tags: Priority & Actions */}
