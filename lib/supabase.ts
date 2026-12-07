@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { auth } from "./firebase";
 import { Task, ContentItem, TaskStatus, TeamMember, CRMLead, UserRole, LeadStatus, CustomRole, RolePermissions } from "./types";
+import { getTaskAssigneeIds, hydrateTaskAssignees } from "./taskUtils";
 
 const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
 // Auto-sanitize URL to strip any accidental /rest/v1 or trailing slashes
@@ -67,48 +68,78 @@ export const supabase = getSupabaseClient();
 // TASKS API FUNCTIONS
 // ==========================================
 
+function isMissingAssigneesColumnError(error: any): boolean {
+  if (!error) return false;
+  const code = String(error.code || "");
+  const msg = String(error.message || "").toLowerCase();
+  return (
+    (code === "42703" || code === "PGRST204" || msg.includes("column") || msg.includes("schema cache")) &&
+    msg.includes("assigned_to_ids")
+  );
+}
+
 export async function getTasks(): Promise<Task[]> {
   const client = getSupabaseClient();
-  const { data, error } = await client
-    .from("tasks")
-    .select("*, assigned_member:team_members(*)")
-    .order("created_at", { ascending: false });
+  const [{ data, error }, members] = await Promise.all([
+    client
+      .from("tasks")
+      .select("*, assigned_member:team_members(*)")
+      .order("created_at", { ascending: false }),
+    getTeamMembers().catch(() => [] as TeamMember[]),
+  ]);
 
   if (error) {
     console.warn("Supabase getTasks query returned error (using fallback or local state if unconfigured):", error.message);
-    // Return empty array or throw based on app state
     throw error;
   }
-  return data as Task[];
+  return ((data || []) as Task[]).map((t) => hydrateTaskAssignees(t, members));
 }
 
 export async function createTask(task: Partial<Task>): Promise<Task> {
   const client = getSupabaseClient();
   const user = auth.currentUser;
-  
-  const payload: Record<string, any> = {
+  const assigneeIds = getTaskAssigneeIds(task);
+
+  const basePayload: Record<string, any> = {
     title: task.title,
     description: task.description || null,
     status: task.status || "todo",
     priority: task.priority || "medium",
-    assigned_to: task.assigned_to && task.assigned_to.trim() ? task.assigned_to : null,
+    assigned_to: assigneeIds[0] || null,
     due_date: task.due_date && task.due_date.trim() ? task.due_date : null,
     created_by: user?.uid || "usr_dev_03",
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
-  const { data, error } = await client
+  let { data, error } = await client
     .from("tasks")
-    .insert([payload])
+    .insert([{ ...basePayload, assigned_to_ids: assigneeIds }])
     .select("*, assigned_member:team_members(*)")
     .single();
+
+  if (error && isMissingAssigneesColumnError(error)) {
+    console.warn("tasks.assigned_to_ids column not found in Supabase; falling back to primary assigned_to.");
+    const retry = await client
+      .from("tasks")
+      .insert([basePayload])
+      .select("*, assigned_member:team_members(*)")
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     console.error("Supabase createTask error details:", error);
     throw error;
   }
-  return data as Task;
+
+  const members = await getTeamMembers().catch(() => [] as TeamMember[]);
+  const createdTask = data as Task;
+  if (!Array.isArray(createdTask.assigned_to_ids) || createdTask.assigned_to_ids.length === 0) {
+    createdTask.assigned_to_ids = assigneeIds;
+  }
+  return hydrateTaskAssignees(createdTask, members);
 }
 
 export async function updateTaskStatus(taskId: string, status: TaskStatus): Promise<void> {
@@ -117,6 +148,36 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus): Prom
     .from("tasks")
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", taskId);
+
+  if (error) throw error;
+}
+
+export async function updateTaskAssignees(taskId: string, assigneeIds: string[]): Promise<void> {
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskId);
+  if (!isUuid) return;
+
+  const cleanIds = Array.from(new Set(assigneeIds.filter((id) => Boolean(id && id.trim()))));
+  const client = getSupabaseClient();
+  const primaryId = cleanIds[0] || null;
+  const now = new Date().toISOString();
+
+  const { error } = await client
+    .from("tasks")
+    .update({
+      assigned_to: primaryId,
+      assigned_to_ids: cleanIds,
+      updated_at: now,
+    })
+    .eq("id", taskId);
+
+  if (error && isMissingAssigneesColumnError(error)) {
+    const retry = await client
+      .from("tasks")
+      .update({ assigned_to: primaryId, updated_at: now })
+      .eq("id", taskId);
+    if (retry.error) throw retry.error;
+    return;
+  }
 
   if (error) throw error;
 }

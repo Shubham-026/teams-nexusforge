@@ -1,16 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuth } from "@/lib/firebaseAdmin";
 import { getSupabaseClient } from "@/lib/supabase";
+import { verifyAdminSecurityPassword } from "@/lib/adminSecurity";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, password, role } = body;
+    const { name, email, password, role, adminPassword } = body;
 
     if (!name || !email || !password || !role) {
       return NextResponse.json(
         { error: "Missing required fields (name, email, password, role)" },
         { status: 400 }
+      );
+    }
+
+    const securityCheck = await verifyAdminSecurityPassword(adminPassword);
+    if (!securityCheck.valid) {
+      return NextResponse.json(
+        { error: securityCheck.error || "Admin security password verification failed." },
+        { status: 403 }
       );
     }
 
@@ -136,11 +145,22 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const uid = searchParams.get("uid");
-    const email = searchParams.get("email");
+    const body = await req.json().catch(() => ({}));
+    const uid = body?.uid || searchParams.get("uid");
+    const email = body?.email || searchParams.get("email");
+    const adminPassword =
+      body?.adminPassword || req.headers.get("x-admin-password") || undefined;
 
     if (!uid) {
       return NextResponse.json({ error: "Missing uid parameter" }, { status: 400 });
+    }
+
+    const securityCheck = await verifyAdminSecurityPassword(adminPassword);
+    if (!securityCheck.valid) {
+      return NextResponse.json(
+        { error: securityCheck.error || "Admin security password verification failed." },
+        { status: 403 }
+      );
     }
 
     let fbDeleted = false;

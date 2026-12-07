@@ -85,11 +85,19 @@ create table if not exists public.tasks (
   status text not null default 'todo' check (status in ('todo', 'in_progress', 'review', 'done')),
   priority text not null default 'medium' check (priority in ('low', 'medium', 'high', 'urgent')),
   assigned_to text references public.team_members(id) on delete set null,
+  assigned_to_ids text[] not null default '{}',
   due_date date,
   created_by text not null, -- Stores Firebase UID of author
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
+
+-- Ensure multi-assignee array column exists on existing deployments and backfill legacy rows
+alter table public.tasks add column if not exists assigned_to_ids text[] not null default '{}';
+update public.tasks
+set assigned_to_ids = array[assigned_to]
+where assigned_to is not null
+  and (assigned_to_ids is null or cardinality(assigned_to_ids) = 0);
 
 -- 4. Website CMS Content Items Table (Strictly exclusive to Admin / CTO)
 create table if not exists public.content_items (
@@ -120,6 +128,13 @@ create table if not exists public.crm_leads (
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
+
+-- Ensure multi-assignee array column exists on existing deployments and backfill legacy rows
+alter table public.tasks add column if not exists assigned_to_ids text[] not null default '{}';
+update public.tasks
+set assigned_to_ids = array[assigned_to]
+where assigned_to is not null
+  and (assigned_to_ids is null or cardinality(assigned_to_ids) = 0);
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -249,4 +264,24 @@ on conflict (id) do update set
   description = excluded.description,
   color = excluded.color,
   is_system = excluded.is_system;
+
+-- ------------------------------------------------------------------------------
+-- F. ADMIN SECURITY SETTINGS (ADMIN / CTO ONLY)
+-- ------------------------------------------------------------------------------
+create table if not exists public.admin_settings (
+  key text primary key,
+  value text not null,
+  updated_by text,
+  updated_at timestamptz default now()
+);
+
+alter table public.admin_settings enable row level security;
+
+drop policy if exists "Enable all on admin_settings" on public.admin_settings;
+create policy "Enable all on admin_settings"
+  on public.admin_settings
+  for all
+  to public
+  using (true)
+  with check (true);
 

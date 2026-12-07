@@ -206,6 +206,36 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
   const colorStyles: Record<string, { bg: string; border: string; text: string; badge: string }> = {
     lavender: {
+<<<<<<< HEAD
+      bg: "bg-pastel-lavender-50/60 dark:bg-pastel-lavender-950/40",
+      border: "border-pastel-lavender-200 dark:border-pastel-lavender-800/50",
+      text: "text-pastel-lavender-500",
+      badge: "bg-pastel-lavender-100 dark:bg-pastel-lavender-950/50 text-pastel-lavender-600 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-800/50",
+    },
+    peach: {
+      bg: "bg-pastel-peach-50/60 dark:bg-pastel-peach-950/40",
+      border: "border-pastel-peach-200 dark:border-pastel-peach-800/50",
+      text: "text-pastel-peach-500",
+      badge: "bg-pastel-peach-100 dark:bg-pastel-peach-950/50 text-pastel-peach-600 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-800/50",
+    },
+    sky: {
+      bg: "bg-pastel-sky-50/60 dark:bg-pastel-sky-950/40",
+      border: "border-pastel-sky-200 dark:border-pastel-sky-800/50",
+      text: "text-pastel-sky-500",
+      badge: "bg-pastel-sky-100 dark:bg-pastel-sky-950/50 text-pastel-sky-600 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-800/50",
+    },
+    mint: {
+      bg: "bg-pastel-mint-50/60 dark:bg-pastel-mint-950/40",
+      border: "border-pastel-mint-200 dark:border-pastel-mint-800/50",
+      text: "text-pastel-mint-500",
+      badge: "bg-pastel-mint-100 dark:bg-pastel-mint-950/50 text-pastel-mint-600 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-800/50",
+    },
+    slate: {
+      bg: "bg-slate-50/70 dark:bg-neutral-800/50",
+      border: "border-slate-200 dark:border-neutral-800",
+      text: "text-slate-600 dark:text-neutral-300",
+      badge: "bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 border-slate-200 dark:border-neutral-700",
+=======
       bg: "bg-pastel-lavender-50/60 dark:bg-pastel-lavender-500/10",
       border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
       text: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
@@ -234,12 +264,29 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
       border: "border-slate-200 dark:border-carbon-700",
       text: "text-slate-600 dark:text-carbon-300",
       badge: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700",
+>>>>>>> main
     },
   };
 
   return (
     <div className="space-y-6">
       {/* Informational Guidance Banner */}
+<<<<<<< HEAD
+      <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-900/50 bg-pastel-lavender-50/60 dark:bg-neutral-900/60 p-4 shadow-soft-sm">
+        <div className="flex items-start gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-800/50 bg-white dark:bg-neutral-800 text-pastel-lavender-500 shadow-soft-sm">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div className="space-y-1 text-xs">
+            <h4 className="font-semibold text-slate-900 dark:text-white">
+              Executive Role & Clearance Governance
+            </h4>
+            <p className="text-slate-600 dark:text-neutral-300">
+              Only the <span className="font-semibold text-slate-800 dark:text-neutral-100">CTO (Admin)</span> and{" "}
+              <span className="font-semibold text-slate-800 dark:text-neutral-100">CEO (Executive)</span> are authorized
+              to customize roles. The CTO holds complete administrative control including core technical
+              functionalities (<span className="font-mono text-pastel-lavender-600 dark:text-pastel-lavender-400">Website CMS</span>
+=======
       <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/60 dark:bg-pastel-lavender-500/10 p-4 shadow-soft-sm">
         <div className="flex items-start gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/30 bg-white dark:bg-carbon-900 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
@@ -254,6 +301,7 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
               <span className="font-semibold text-slate-800 dark:text-carbon-100">CEO (Executive)</span> are authorized
               to customize roles. The CTO holds complete administrative control including core technical
               functionalities (<span className="font-mono text-pastel-lavender-600 dark:text-pastel-lavender-300">Website CMS</span>
+>>>>>>> main
               ). The CEO manages team roles, tasks, and CRM, with core technical CMS access strictly reserved for the CTO.
             </p>
           </div>
@@ -263,8 +311,13 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
       {/* Role Action Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
+<<<<<<< HEAD
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Configured Roles & Clearances</h2>
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
+=======
           <h2 className="text-sm font-bold text-slate-900 dark:text-carbon-100">Configured Roles & Clearances</h2>
           <p className="text-xs text-slate-500 dark:text-carbon-400">
+>>>>>>> main
             Define permissions across Task Board, CRM Pipeline, Website CMS, and Team Provisioning.
           </p>
         </div>
@@ -291,8 +344,13 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
           return (
             <div
               key={role.id}
+<<<<<<< HEAD
+              className={`flex flex-col justify-between rounded-lg border bg-white dark:bg-neutral-900 p-5 shadow-soft-sm transition-all duration-200 hover:shadow-md ${
+                hasEdits ? "border-pastel-lavender-400 ring-2 ring-pastel-lavender-100 dark:ring-pastel-lavender-900/40" : "border-slate-200/80 dark:border-neutral-800"
+=======
               className={`flex flex-col justify-between rounded-lg border bg-white dark:bg-carbon-900 p-4 sm:p-5 shadow-soft-sm transition-all duration-200 hover:shadow-md ${
                 hasEdits ? "border-pastel-lavender-400 ring-2 ring-pastel-lavender-100 dark:ring-pastel-lavender-500/20" : "border-slate-200/80 dark:border-carbon-800"
+>>>>>>> main
               }`}
             >
               {/* Header */}
@@ -312,14 +370,24 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                         <Shield className="h-4 w-4" />
                       )}
                     </div>
+<<<<<<< HEAD
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">{role.name}</h3>
+=======
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">{role.name}</h3>
+>>>>>>> main
                         <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${theme.badge}`}>
                           {role.id}
                         </span>
                       </div>
+<<<<<<< HEAD
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
+=======
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-carbon-400">
+>>>>>>> main
                         {role.description || "Agency role configuration"}
                       </p>
                     </div>
@@ -327,15 +395,24 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
                   {/* System vs Custom Pill */}
                   {isSystem ? (
+<<<<<<< HEAD
+                    <span className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-neutral-800 bg-slate-100 dark:bg-neutral-800 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:text-neutral-300">
+                      <Lock className="h-3 w-3 text-slate-400" />
+=======
                     <span className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-100 dark:bg-carbon-800 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:text-carbon-300">
                       <Lock className="h-3 w-3 text-slate-400 dark:text-carbon-500" />
+>>>>>>> main
                       <span>System Role</span>
                     </span>
                   ) : (
                     <button
                       onClick={() => setDeleteRoleId(role.id)}
                       title="Delete this custom role"
+<<<<<<< HEAD
+                      className="rounded-md border border-slate-200 dark:border-neutral-800 p-1.5 text-slate-400 transition-colors hover:border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-500"
+=======
                       className="shrink-0 rounded-md border border-slate-200 dark:border-carbon-700 p-1.5 text-slate-400 dark:text-carbon-400 transition-colors hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
+>>>>>>> main
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -343,16 +420,28 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                 </div>
 
                 {/* Permissions Toggles List */}
+<<<<<<< HEAD
+                <div className="mt-4 space-y-2.5 border-t border-slate-100 dark:border-neutral-800 pt-3">
+                  <span className="text-[11px] font-semibold text-slate-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
+=======
                 <div className="mt-4 space-y-2.5 border-t border-slate-100 dark:border-carbon-800 pt-3">
                   <span className="text-[11px] font-semibold text-slate-400 dark:text-carbon-500 uppercase tracking-wider block mb-1">
+>>>>>>> main
                     Module Access Permissions
                   </span>
 
                   {/* 1. Tasks Board */}
+<<<<<<< HEAD
+                  <div className="flex items-center justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-800/40 px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Kanban className="h-3.5 w-3.5 text-slate-500 dark:text-neutral-400" />
+                      <span className="text-xs font-medium text-slate-700 dark:text-neutral-200">Task Board & Kanban</span>
+=======
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Kanban className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-carbon-400" />
                       <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Task Board & Kanban</span>
+>>>>>>> main
                     </div>
                     <button
                       type="button"
@@ -361,18 +450,29 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                       className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_tasks
                           ? "bg-pastel-mint-400 justify-end pr-1"
+<<<<<<< HEAD
+                          : "bg-slate-300 dark:bg-neutral-700 justify-start pl-1"
+=======
                           : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
+>>>>>>> main
                       } ${isRoleAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white shadow-soft-sm" />
+                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
                     </button>
                   </div>
 
                   {/* 2. Sales CRM */}
+<<<<<<< HEAD
+                  <div className="flex items-center justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-800/40 px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Briefcase className="h-3.5 w-3.5 text-pastel-sky-500" />
+                      <span className="text-xs font-medium text-slate-700 dark:text-neutral-200">Sales CRM & Client Outreach</span>
+=======
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Briefcase className="h-3.5 w-3.5 shrink-0 text-pastel-sky-500 dark:text-pastel-sky-300" />
                       <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Sales CRM & Client Outreach</span>
+>>>>>>> main
                     </div>
                     <button
                       type="button"
@@ -381,14 +481,29 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                       className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_crm
                           ? "bg-pastel-sky-400 justify-end pr-1"
+<<<<<<< HEAD
+                          : "bg-slate-300 dark:bg-neutral-700 justify-start pl-1"
+=======
                           : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
+>>>>>>> main
                       } ${isRoleAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white shadow-soft-sm" />
+                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
                     </button>
                   </div>
 
                   {/* 3. Website CMS (CTO core technical functionality) */}
+<<<<<<< HEAD
+                  <div className="flex items-center justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-800/40 px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-3.5 w-3.5 text-pastel-lavender-500" />
+                      <div>
+                        <span className="text-xs font-medium text-slate-700 dark:text-neutral-200 block">
+                          Website CMS (Core Technical)
+                        </span>
+                        {isRoleCEO && (
+                          <span className="text-[10px] text-slate-400 dark:text-neutral-500">
+=======
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText className="h-3.5 w-3.5 shrink-0 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
@@ -398,6 +513,7 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                         </span>
                         {isRoleCEO && (
                           <span className="text-[10px] text-slate-400 dark:text-carbon-500">
+>>>>>>> main
                             Locked (CTO Core Technical Only)
                           </span>
                         )}
@@ -419,18 +535,29 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                       className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_access_cms
                           ? "bg-pastel-lavender-400 justify-end pr-1"
+<<<<<<< HEAD
+                          : "bg-slate-300 dark:bg-neutral-700 justify-start pl-1"
+=======
                           : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
+>>>>>>> main
                       } ${isRoleAdmin || isRoleCEO || !isAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white shadow-soft-sm" />
+                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
                     </button>
                   </div>
 
                   {/* 4. Team User Provisioning */}
+<<<<<<< HEAD
+                  <div className="flex items-center justify-between rounded-md border border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-800/40 px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Users className="h-3.5 w-3.5 text-pastel-peach-500" />
+                      <span className="text-xs font-medium text-slate-700 dark:text-neutral-200">Team User Management</span>
+=======
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Users className="h-3.5 w-3.5 shrink-0 text-pastel-peach-500 dark:text-pastel-peach-300" />
                       <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Team User Management</span>
+>>>>>>> main
                     </div>
                     <button
                       type="button"
@@ -439,18 +566,27 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                       className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
                         activeRole.can_manage_team
                           ? "bg-pastel-peach-400 justify-end pr-1"
+<<<<<<< HEAD
+                          : "bg-slate-300 dark:bg-neutral-700 justify-start pl-1"
+=======
                           : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
+>>>>>>> main
                       } ${isRoleAdmin || isRoleCEO ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white shadow-soft-sm" />
+                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* Bottom Card Footer */}
+<<<<<<< HEAD
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 dark:border-neutral-800 pt-3">
+                <span className="text-[11px] text-slate-400 dark:text-neutral-500 font-mono">
+=======
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
                 <span className="text-[11px] text-slate-400 dark:text-carbon-500 font-mono">
+>>>>>>> main
                   {isRoleAdmin
                     ? "Full Access Root"
                     : isRoleCEO
@@ -471,7 +607,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                           return copy;
                         });
                       }}
+<<<<<<< HEAD
+                      className="rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-2.5 py-1 text-xs text-slate-500 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-700"
+=======
                       className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2.5 py-1 text-xs text-slate-500 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
+>>>>>>> main
                     >
                       Reset
                     </button>
@@ -494,6 +634,18 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
       {/* Add Custom Role Modal */}
       {isAddModalOpen && (
+<<<<<<< HEAD
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft-lg">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-800/50 bg-pastel-lavender-100 dark:bg-pastel-lavender-950/40 text-pastel-lavender-500 shadow-soft-sm">
+                  <ShieldCheck className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Create Custom Role</h3>
+                  <p className="text-[11px] text-slate-400 dark:text-neutral-500">
+=======
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
@@ -504,13 +656,18 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                 <div>
                   <h3 className="text-sm font-semibold text-slate-800 dark:text-carbon-100">Create Custom Role</h3>
                   <p className="text-[11px] text-slate-400 dark:text-carbon-500">
+>>>>>>> main
                     Define name, identifier, and module access permissions
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
+<<<<<<< HEAD
+                className="rounded-md border border-slate-200 dark:border-neutral-700 p-1 text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800 hover:text-slate-600 dark:hover:text-neutral-200"
+=======
                 className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-500 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
+>>>>>>> main
               >
                 <X className="h-4 w-4" />
               </button>
@@ -518,7 +675,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
             <form onSubmit={handleCreateRole} className="mt-4 space-y-3.5">
               <div>
+<<<<<<< HEAD
+                <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1">
+=======
                 <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
+>>>>>>> main
                   Role Display Name
                 </label>
                 <input
@@ -527,12 +688,20 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   value={newRoleName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="e.g. Senior Product Designer"
+<<<<<<< HEAD
+                  className="w-full rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-xs text-slate-800 dark:text-neutral-100 placeholder-slate-400 dark:placeholder-neutral-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-950/40"
+=======
                   className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+>>>>>>> main
                 />
               </div>
 
               <div>
+<<<<<<< HEAD
+                <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1">
+=======
                 <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
+>>>>>>> main
                   Role Identifier (Slug)
                 </label>
                 <input
@@ -541,15 +710,25 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   value={newRoleId}
                   onChange={(e) => setNewRoleId(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
                   placeholder="e.g. senior_product_designer"
+<<<<<<< HEAD
+                  className="w-full rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 font-mono px-3 py-2 text-xs text-slate-800 dark:text-neutral-100 placeholder-slate-400 dark:placeholder-neutral-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-950/40"
+                />
+                <span className="text-[10px] text-slate-400 dark:text-neutral-500 mt-1 block">
+=======
                   className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-950 font-mono px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
                 />
                 <span className="text-[10px] text-slate-400 dark:text-carbon-500 mt-1 block">
+>>>>>>> main
                   Used internally for RBAC evaluation and database checks.
                 </span>
               </div>
 
               <div>
+<<<<<<< HEAD
+                <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1">
+=======
                 <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
+>>>>>>> main
                   Description
                 </label>
                 <input
@@ -557,21 +736,37 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   value={newRoleDesc}
                   onChange={(e) => setNewRoleDesc(e.target.value)}
                   placeholder="e.g. Design deliverables, UI reviews, and asset management"
+<<<<<<< HEAD
+                  className="w-full rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-xs text-slate-800 dark:text-neutral-100 placeholder-slate-400 dark:placeholder-neutral-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-950/40"
+=======
                   className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+>>>>>>> main
                 />
               </div>
 
               <div>
+<<<<<<< HEAD
+                <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1">
+=======
                 <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
+>>>>>>> main
                   Accent Color Theme
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {[
+<<<<<<< HEAD
+                    { id: "lavender", label: "Lavender", bg: "bg-pastel-lavender-100 dark:bg-pastel-lavender-950/50 text-pastel-lavender-600 dark:text-pastel-lavender-300 border-pastel-lavender-300 dark:border-pastel-lavender-700" },
+                    { id: "peach", label: "Peach", bg: "bg-pastel-peach-100 dark:bg-pastel-peach-950/50 text-pastel-peach-600 dark:text-pastel-peach-300 border-pastel-peach-300 dark:border-pastel-peach-700" },
+                    { id: "sky", label: "Sky", bg: "bg-pastel-sky-100 dark:bg-pastel-sky-950/50 text-pastel-sky-600 dark:text-pastel-sky-300 border-pastel-sky-300 dark:border-pastel-sky-700" },
+                    { id: "mint", label: "Mint", bg: "bg-pastel-mint-100 dark:bg-pastel-mint-950/50 text-pastel-mint-600 dark:text-pastel-mint-300 border-pastel-mint-300 dark:border-pastel-mint-700" },
+                    { id: "slate", label: "Slate", bg: "bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 border-slate-300 dark:border-neutral-700" },
+=======
                     { id: "lavender", label: "Lavender", bg: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-300 dark:border-pastel-lavender-400/40" },
                     { id: "peach", label: "Peach", bg: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-300 dark:border-pastel-peach-400/40" },
                     { id: "sky", label: "Sky", bg: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-300 dark:border-pastel-sky-400/40" },
                     { id: "mint", label: "Mint", bg: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-300 dark:border-pastel-mint-400/40" },
                     { id: "slate", label: "Slate", bg: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-300 dark:border-carbon-700" },
+>>>>>>> main
                   ].map((color) => (
                     <button
                       type="button"
@@ -579,7 +774,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                       onClick={() => setNewRoleColor(color.id)}
                       className={`rounded-md border p-2 text-center text-[11px] font-semibold transition-all ${
                         color.bg
+<<<<<<< HEAD
+                      } ${newRoleColor === color.id ? "ring-2 ring-slate-800 dark:ring-white scale-105" : "opacity-80"}`}
+=======
                       } ${newRoleColor === color.id ? "ring-2 ring-slate-800 dark:ring-carbon-200 scale-105" : "opacity-80"}`}
+>>>>>>> main
                     >
                       {color.label}
                     </button>
@@ -588,12 +787,21 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
               </div>
 
               {/* Module Permissions Checkboxes */}
+<<<<<<< HEAD
+              <div className="space-y-2 border-t border-slate-100 dark:border-neutral-800 pt-3">
+                <span className="text-xs font-semibold text-slate-700 dark:text-neutral-300 block mb-1">
+                  Initial Module Permissions
+                </span>
+
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-neutral-300">
+=======
               <div className="space-y-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
                 <span className="text-xs font-semibold text-slate-700 dark:text-carbon-300 block mb-1">
                   Initial Module Permissions
                 </span>
 
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
+>>>>>>> main
                   <input
                     type="checkbox"
                     checked={newRoleTasks}
@@ -603,7 +811,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   <span>Task Board & Kanban</span>
                 </label>
 
+<<<<<<< HEAD
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-neutral-300">
+=======
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
+>>>>>>> main
                   <input
                     type="checkbox"
                     checked={newRoleCRM}
@@ -615,7 +827,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
                 <label
                   className={`flex items-center gap-2 text-xs ${
+<<<<<<< HEAD
+                    isAdmin ? "cursor-pointer text-slate-700 dark:text-neutral-300" : "opacity-60 cursor-not-allowed text-slate-400 dark:text-neutral-500"
+=======
                     isAdmin ? "cursor-pointer text-slate-700 dark:text-carbon-300" : "opacity-60 cursor-not-allowed text-slate-400 dark:text-carbon-500"
+>>>>>>> main
                   }`}
                 >
                   <input
@@ -628,7 +844,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                   <span>Website CMS (Core Technical - CTO Exclusive)</span>
                 </label>
 
+<<<<<<< HEAD
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-neutral-300">
+=======
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
+>>>>>>> main
                   <input
                     type="checkbox"
                     checked={newRoleTeam}
@@ -639,11 +859,19 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                 </label>
               </div>
 
+<<<<<<< HEAD
+              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-neutral-800 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700"
+=======
               <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
                   className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
+>>>>>>> main
                 >
                   Cancel
                 </button>
@@ -662,6 +890,18 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
 
       {/* Delete Confirmation Modal */}
       {deleteRoleId && (
+<<<<<<< HEAD
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-sm rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft-lg">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 text-rose-500">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Delete Custom Role?</h3>
+                <p className="mt-1 text-xs text-slate-500 dark:text-neutral-400">
+                  Are you sure you want to delete role <span className="font-mono font-semibold text-slate-700 dark:text-neutral-200">{deleteRoleId}</span>?
+=======
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-sm rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-5 shadow-soft-lg">
             <div className="flex items-center gap-3">
@@ -672,6 +912,7 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                 <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">Delete Custom Role?</h3>
                 <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
                   Are you sure you want to delete role <span className="font-mono font-semibold text-slate-700 dark:text-carbon-200">{deleteRoleId}</span>?
+>>>>>>> main
                   Any active members with this role will be automatically reassigned to the default Team Member role.
                 </p>
               </div>
@@ -682,7 +923,11 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteRoleId(null)}
+<<<<<<< HEAD
+                className="rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700"
+=======
                 className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
+>>>>>>> main
               >
                 Cancel
               </button>
