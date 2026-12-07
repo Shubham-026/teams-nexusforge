@@ -4,6 +4,7 @@ import {
   FileText,
   Users,
   Briefcase,
+  MessageSquare,
   UserCheck,
   KeyRound,
   LucideIcon,
@@ -65,6 +66,15 @@ export function getNavItems({
       icon: Briefcase,
       badge: "Pipeline",
       accent: "sky" as const,
+      visible: canAccessCRM,
+    },
+    {
+      name: "Outreach Engine",
+      shortName: "Outreach",
+      href: "/outreach",
+      icon: MessageSquare,
+      badge: "AI",
+      accent: "mint" as const,
       visible: canAccessCRM,
     },
     {

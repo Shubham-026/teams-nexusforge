@@ -87,3 +87,56 @@ export interface CRMLead {
   updated_at: string;
 }
 
+export type OutreachService = 'Website + GBP Setup' | '24/7 AI WhatsApp Receptionist';
+export type OutreachServiceSelection = 'Auto-Detect Best Pitch (Smart)' | OutreachService;
+export type OutreachTone = 'Short English' | 'Natural Hinglish';
+export type OutreachStatus = 'Pending' | 'Sent' | 'Skipped' | 'Error';
+
+export interface OutreachLead {
+  id: string;
+  businessName: string;
+  phoneNumber: string;
+  recommendedService: OutreachService;
+  detectedGap: string;
+  service: OutreachServiceSelection;
+  tone: OutreachTone;
+  message: string;
+  status: OutreachStatus;
+  statusReason?: string | null;
+  rawText?: string | null;
+  createdAt: string;
+  sentAt: string | null;
+  createdBy?: string | null;
+  createdByName?: string | null;
+  crmLeadId?: string | null;
+}
+
+export type GoogleMapsLeadPriority = 'HOT' | 'WARM' | 'COLD';
+
+export interface GoogleMapsLead {
+  id: string;
+  placeId?: string | null;
+  priority: GoogleMapsLeadPriority;
+  businessName: string;
+  category: string;
+  rating: number | null;
+  reviewCount: number | null;
+  phoneNumber: string;
+  rawPhone: string;
+  address: string;
+  city: string;
+  website: string;
+  googleMapsUri: string;
+  latitude: number | null;
+  longitude: number | null;
+  distanceKm: number | null;
+  businessStatus: string;
+  pitchAngle: string;
+  rawText: string;
+  source: 'google_places' | 'gemini_google_maps';
+  needsService?: boolean;
+  needScore?: number | null;
+  recommendedService?: OutreachService | 'None';
+  qualificationReason?: string | null;
+}
+

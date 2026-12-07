@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { CRMLead, LeadStatus, TeamMember } from "@/lib/types";
 import { getCRMLeads, createCRMLead, updateCRMLeadStatus, deleteCRMLead, getTeamMembers } from "@/lib/supabase";
 import { useToast } from "@/context/ToastContext";
@@ -19,6 +20,7 @@ import {
   TrendingUp,
   Target,
   CheckCircle,
+  MessageSquare,
 } from "lucide-react";
 
 const PIPELINE_COLUMNS: { id: LeadStatus; title: string; color: string; badgeBg: string }[] = [
@@ -144,13 +146,23 @@ export const CRMBoard: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-sky-300 dark:border-pastel-sky-400/50 bg-pastel-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-sky-400 hover:shadow-md active:scale-95"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Prospective Client</span>
-        </button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          <Link
+            href="/outreach"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-3.5 py-2.5 text-xs font-semibold text-pastel-mint-600 dark:text-pastel-mint-300 shadow-soft-sm transition-all duration-300 hover:bg-pastel-mint-100 dark:hover:bg-pastel-mint-500/25 active:scale-95"
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span>AI Outreach Engine</span>
+          </Link>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-sky-300 dark:border-pastel-sky-400/50 bg-pastel-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-sky-400 hover:shadow-md active:scale-95"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Prospective Client</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -266,9 +278,16 @@ export const CRMBoard: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-xs font-bold text-slate-800 dark:text-carbon-100 leading-tight">
-                            {lead.company_name}
-                          </h4>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h4 className="text-xs font-bold text-slate-800 dark:text-carbon-100 leading-tight">
+                              {lead.company_name}
+                            </h4>
+                            {lead.notes?.includes("[Outreach Engine]") && (
+                              <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-pastel-mint-700 dark:text-pastel-mint-300">
+                                AI Outreach
+                              </span>
+                            )}
+                          </div>
                           <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-400">
                             {lead.contact_person}
                           </p>
