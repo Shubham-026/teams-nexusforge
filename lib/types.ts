@@ -44,7 +44,9 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   assigned_to: string | null;
+  assigned_to_ids?: string[];
   assigned_member?: TeamMember | null;
+  assigned_members?: TeamMember[];
   due_date: string | null;
   created_by: string;
   created_at: string;

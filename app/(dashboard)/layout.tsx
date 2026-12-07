@@ -14,7 +14,7 @@ export default function DashboardLayout({
 
   return (
     <AuthGuard>
-      <div className="flex h-screen w-full overflow-hidden bg-[#FAF9FD] text-slate-800 antialiased">
+      <div className="flex h-screen w-full overflow-hidden bg-[#FAF9FD] dark:bg-[#0D0D0F] text-slate-800 dark:text-neutral-100 antialiased">
         {/* Fixed Unscrollable Sidebar */}
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
 

@@ -2,6 +2,7 @@
 
 import { getAdminAuth } from "@/lib/firebaseAdmin";
 import { getSupabaseClient } from "@/lib/supabase";
+import { verifyAdminSecurityPassword } from "@/lib/adminSecurity";
 import { UserRole } from "@/lib/types";
 
 export interface CreateUserInput {
@@ -9,6 +10,7 @@ export interface CreateUserInput {
   email: string;
   password: string;
   role: UserRole;
+  adminPassword: string;
 }
 
 /**
@@ -24,13 +26,21 @@ export interface CreateUserInput {
  */
 export async function createTeamUser(input: CreateUserInput) {
   try {
-    const { name, email, password, role } = input;
+    const { name, email, password, role, adminPassword } = input;
     if (!email || !password || !name) {
       return { success: false, error: "Name, email, and password are required." };
     }
 
     if (password.length < 6) {
       return { success: false, error: "Password must be at least 6 characters long." };
+    }
+
+    const securityCheck = await verifyAdminSecurityPassword(adminPassword);
+    if (!securityCheck.valid) {
+      return {
+        success: false,
+        error: securityCheck.error || "Admin security password verification failed.",
+      };
     }
 
     let firebaseUid: string = "";
@@ -198,9 +208,17 @@ export async function createTeamUser(input: CreateUserInput) {
 /**
  * Server action to delete a team user from both Firebase Auth and Supabase
  */
-export async function deleteTeamUser(uid: string, email?: string) {
+export async function deleteTeamUser(uid: string, email?: string, adminPassword?: string) {
   try {
     if (!uid) return { success: false, error: "User ID required" };
+
+    const securityCheck = await verifyAdminSecurityPassword(adminPassword);
+    if (!securityCheck.valid) {
+      return {
+        success: false,
+        error: securityCheck.error || "Admin security password verification failed.",
+      };
+    }
 
     let fbDeleted = false;
     let fbErrorMsg: string | null = null;

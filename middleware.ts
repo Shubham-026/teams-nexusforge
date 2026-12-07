@@ -18,6 +18,16 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  // 1b. Strict Protection for Admin Security Vault: Admin / CTO ONLY
+  if (pathname.startsWith("/security")) {
+    if (role !== "admin") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/tasks";
+      url.searchParams.set("access_denied", "security_admin_only");
+      return NextResponse.redirect(url);
+    }
+  }
+
   // 2. Strict Protection for Team & Role Governance: Admin / CTO & CEO ONLY
   if (pathname.startsWith("/team")) {
     if (role !== "admin" && role !== "ceo") {
@@ -49,6 +59,7 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/cms/:path*",
+    "/security/:path*",
     "/team/:path*",
     "/crm/:path*",
   ],

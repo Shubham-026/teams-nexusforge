@@ -47,21 +47,21 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
   if (!isAuthorized) {
     return (
       <div className="flex min-h-[480px] w-full flex-col items-center justify-center p-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-pastel-peach-200 bg-pastel-peach-50 text-pastel-peach-500 shadow-soft-sm">
+        <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-pastel-peach-200 dark:border-pastel-peach-800/50 bg-pastel-peach-50 dark:bg-pastel-peach-950/40 text-pastel-peach-500 shadow-soft-sm">
           <ShieldAlert className="h-7 w-7" />
         </div>
-        <h2 className="mt-4 text-base font-bold text-slate-800">
+        <h2 className="mt-4 text-base font-bold text-slate-800 dark:text-white">
           Access Restricted
         </h2>
-        <p className="mt-1.5 max-w-sm text-xs text-slate-500">
-          Your current role (<span className="font-mono font-semibold text-slate-700">{role}</span>) does not have authorization to view {moduleName}.
+        <p className="mt-1.5 max-w-sm text-xs text-slate-500 dark:text-neutral-400">
+          Your current role (<span className="font-mono font-semibold text-slate-700 dark:text-neutral-200">{role}</span>) does not have authorization to view {moduleName}.
         </p>
-        <p className="mt-4 font-mono text-[11px] text-slate-400">
+        <p className="mt-4 font-mono text-[11px] text-slate-400 dark:text-neutral-500">
           Redirecting to safe workspace in a moment...
         </p>
         <button
           onClick={() => router.replace(fallbackPath)}
-          className="mt-4 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-soft-sm hover:bg-slate-50 active:scale-95"
+          className="mt-4 rounded-md border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-neutral-200 shadow-soft-sm hover:bg-slate-50 dark:hover:bg-neutral-700 active:scale-95"
         >
           Return to Tasks Now
         </button>

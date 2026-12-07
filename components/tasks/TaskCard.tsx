@@ -1,12 +1,15 @@
 "use client";
 
-import React from "react";
-import { Task, TaskPriority, TaskStatus } from "@/lib/types";
-import { Calendar, Trash2, ArrowRight, ArrowLeft, GripVertical } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Task, TaskPriority, TaskStatus, TeamMember } from "@/lib/types";
+import { getTaskAssigneeIds, getTaskAssignees } from "@/lib/taskUtils";
+import { Calendar, Trash2, ArrowRight, ArrowLeft, GripVertical, Users, Check, UserPlus } from "lucide-react";
 
 interface TaskCardProps {
   task: Task;
+  teamMembers?: TeamMember[];
   onStatusChange: (id: string, newStatus: TaskStatus) => void;
+  onAssigneesChange?: (id: string, assigneeIds: string[]) => void;
   onDelete: (id: string) => void;
   onDragStart?: (e: React.DragEvent<HTMLDivElement>, taskId: string) => void;
 }
@@ -14,27 +17,27 @@ interface TaskCardProps {
 const priorityConfig: Record<TaskPriority, { label: string; bg: string; text: string; border: string }> = {
   low: {
     label: "Low",
-    bg: "bg-pastel-mint-50",
-    text: "text-pastel-mint-500",
-    border: "border-pastel-mint-200",
+    bg: "bg-pastel-mint-50 dark:bg-pastel-mint-950/40",
+    text: "text-pastel-mint-600 dark:text-pastel-mint-300",
+    border: "border-pastel-mint-200 dark:border-pastel-mint-800/50",
   },
   medium: {
     label: "Medium",
-    bg: "bg-pastel-sky-50",
-    text: "text-pastel-sky-500",
-    border: "border-pastel-sky-200",
+    bg: "bg-pastel-sky-50 dark:bg-pastel-sky-950/40",
+    text: "text-pastel-sky-600 dark:text-pastel-sky-300",
+    border: "border-pastel-sky-200 dark:border-pastel-sky-800/50",
   },
   high: {
     label: "High",
-    bg: "bg-pastel-peach-50",
-    text: "text-pastel-peach-500",
-    border: "border-pastel-peach-200",
+    bg: "bg-pastel-peach-50 dark:bg-pastel-peach-950/40",
+    text: "text-pastel-peach-600 dark:text-pastel-peach-300",
+    border: "border-pastel-peach-200 dark:border-pastel-peach-800/50",
   },
   urgent: {
     label: "Urgent",
-    bg: "bg-red-50",
-    text: "text-rose-600",
-    border: "border-rose-200",
+    bg: "bg-red-50 dark:bg-rose-950/40",
+    text: "text-rose-600 dark:text-rose-400",
+    border: "border-rose-200 dark:border-rose-800/50",
   },
 };
 
@@ -42,12 +45,44 @@ const statusOrder: TaskStatus[] = ["todo", "in_progress", "review", "done"];
 
 export const TaskCard: React.FC<TaskCardProps> = ({
   task,
+  teamMembers = [],
   onStatusChange,
+  onAssigneesChange,
   onDelete,
   onDragStart,
 }) => {
+  const [assigneeMenuOpen, setAssigneeMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!assigneeMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setAssigneeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [assigneeMenuOpen]);
+
   const currentIdx = statusOrder.indexOf(task.status);
   const priorityStyle = priorityConfig[task.priority] || priorityConfig.medium;
+  const assignees = getTaskAssignees(task, teamMembers);
+  const assignedIds = getTaskAssigneeIds(task);
+  const visibleAssignees = assignees.slice(0, 3);
+  const overflowCount = Math.max(0, assignees.length - 3);
+  const assigneeTooltip =
+    assignees.length > 0
+      ? assignees.map((m) => m.name).join(", ")
+      : "Unassigned — click to assign";
+
+  const handleToggleAssignee = (memberId: string) => {
+    if (!onAssigneesChange) return;
+    const nextIds = assignedIds.includes(memberId)
+      ? assignedIds.filter((id) => id !== memberId)
+      : [...assignedIds, memberId];
+    onAssigneesChange(task.id, nextIds);
+  };
 
   const handleNext = () => {
     if (currentIdx < statusOrder.length - 1) {
@@ -63,9 +98,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
   return (
     <div
-      draggable
-      onDragStart={(e) => onDragStart && onDragStart(e, task.id)}
-      className="group relative flex cursor-grab flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-4 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-pastel-lavender-300 active:cursor-grabbing"
+      draggable={!assigneeMenuOpen}
+      onDragStart={(e) => !assigneeMenuOpen && onDragStart && onDragStart(e, task.id)}
+      className="group relative flex cursor-grab flex-col justify-between rounded-lg border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-pastel-lavender-300 active:cursor-grabbing"
     >
       <div>
         {/* Header Tags: Priority & Actions */}
@@ -90,31 +125,119 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </div>
 
         {/* Title */}
-        <h4 className="mt-2.5 text-sm font-semibold text-slate-800 leading-snug">
+        <h4 className="mt-2.5 text-sm font-semibold text-slate-800 dark:text-neutral-100 leading-snug">
           {task.title}
         </h4>
 
         {/* Description */}
         {task.description && (
-          <p className="mt-1.5 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
             {task.description}
           </p>
         )}
       </div>
 
-      {/* Footer: Assignee, Due Date & Quick Advancement */}
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {/* Strict soft square assignee avatar */}
-          <div
-            title={task.assigned_member?.name || "Assigned Team Member"}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-pastel-lavender-200 bg-pastel-lavender-100 text-[11px] font-bold text-pastel-lavender-500"
+      {/* Footer: Assignees, Due Date & Quick Advancement */}
+      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between gap-2">
+        <div className="relative flex items-center gap-2" ref={menuRef}>
+          {/* Strict soft square assignee avatar(s) */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onAssigneesChange && teamMembers.length > 0) {
+                setAssigneeMenuOpen((prev) => !prev);
+              }
+            }}
+            title={assigneeTooltip}
+            className={`flex items-center ${
+              onAssigneesChange && teamMembers.length > 0
+                ? "cursor-pointer hover:opacity-85"
+                : "cursor-default"
+            }`}
           >
-            {task.assigned_member?.avatar_initials || "NF"}
-          </div>
+            {visibleAssignees.length === 0 ? (
+              <div className="flex h-7 w-7 items-center justify-center rounded-md border border-dashed border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 text-slate-400">
+                <UserPlus className="h-3.5 w-3.5" />
+              </div>
+            ) : (
+              <div className="flex items-center -space-x-1.5">
+                {visibleAssignees.map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-800 bg-pastel-lavender-100 dark:bg-pastel-lavender-950 text-[10px] font-bold text-pastel-lavender-500 ring-2 ring-white dark:ring-neutral-900"
+                  >
+                    {member.avatar_initials}
+                  </div>
+                ))}
+                {overflowCount > 0 && (
+                  <div className="flex h-7 px-1.5 items-center justify-center rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800 text-[10px] font-bold text-slate-600 dark:text-neutral-300 ring-2 ring-white dark:ring-neutral-900">
+                    +{overflowCount}
+                  </div>
+                )}
+              </div>
+            )}
+          </button>
+
+          {/* Inline multi-assignee editor popover */}
+          {assigneeMenuOpen && onAssigneesChange && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="absolute bottom-9 left-0 z-30 w-56 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-2 shadow-soft-lg"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-1.5 mb-1.5 px-1">
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-neutral-200">
+                  <Users className="h-3 w-3 text-pastel-lavender-500" />
+                  Assignees ({assignedIds.length})
+                </span>
+                {assignedIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onAssigneesChange(task.id, [])}
+                    className="text-[10px] font-medium text-rose-500 hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <div className="max-h-44 overflow-y-auto space-y-0.5">
+                {teamMembers.map((member) => {
+                  const isAssigned = assignedIds.includes(member.id);
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      onClick={() => handleToggleAssignee(member.id)}
+                      className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                        isAssigned
+                          ? "bg-pastel-lavender-50 dark:bg-pastel-lavender-950/40 text-slate-900 dark:text-white"
+                          : "text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-800"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-pastel-lavender-200 dark:border-pastel-lavender-800 bg-pastel-lavender-100 dark:bg-pastel-lavender-950/50 text-[9px] font-bold text-pastel-lavender-500">
+                          {member.avatar_initials}
+                        </span>
+                        <span className="truncate font-medium">{member.name}</span>
+                      </div>
+                      <span
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                          isAssigned
+                            ? "border-pastel-lavender-500 bg-pastel-lavender-500 text-white"
+                            : "border-slate-300 dark:border-neutral-600"
+                        }`}
+                      >
+                        {isAssigned && <Check className="h-2.5 w-2.5" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {task.due_date && (
-            <div className="flex items-center gap-1 rounded-md bg-slate-50 border border-slate-200/60 px-1.5 py-0.5 text-[11px] font-medium text-slate-500">
+            <div className="flex items-center gap-1 rounded-md bg-slate-50 dark:bg-neutral-800 border border-slate-200/60 dark:border-neutral-700 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 dark:text-neutral-400">
               <Calendar className="h-3 w-3 text-slate-400" />
               <span>{task.due_date}</span>
             </div>
@@ -127,7 +250,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             <button
               onClick={handlePrev}
               title="Move backward"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 transition-all duration-300 hover:scale-[1.02] hover:bg-white hover:border-pastel-lavender-300 hover:text-slate-900"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 transition-all duration-300 hover:scale-[1.02] hover:bg-white hover:border-pastel-lavender-300 hover:text-slate-900"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
             </button>
@@ -137,7 +260,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             <button
               onClick={handleNext}
               title="Advance to next stage"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-pastel-mint-200 bg-pastel-mint-50 text-pastel-mint-500 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-mint-100 hover:shadow-soft-sm"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-pastel-mint-200 dark:border-pastel-mint-800/50 bg-pastel-mint-50 dark:bg-pastel-mint-950/30 text-pastel-mint-500 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-mint-100 hover:shadow-soft-sm"
             >
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
