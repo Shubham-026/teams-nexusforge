@@ -10,9 +10,6 @@ export const metadata: Metadata = {
   description: "Enterprise project tracking and CMS portal for NexusForge teams.",
 };
 
-<<<<<<< HEAD
-const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`;
-=======
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -22,14 +19,18 @@ export const viewport: Viewport = {
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('nexusforge_theme');
+    var saved = localStorage.getItem('nexusforge_theme') || localStorage.getItem('theme');
     var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark) document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
+    if (dark) {
+      document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
   } catch (e) {}
 })();
 `;
->>>>>>> main
 
 export default function RootLayout({
   children,
@@ -41,15 +42,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-<<<<<<< HEAD
-      <body className="font-sans antialiased bg-[#FAF9FD] dark:bg-[#0D0D0F] text-slate-800 dark:text-neutral-100">
+      <body className="font-sans antialiased bg-[#FAF9FD] text-slate-800 dark:bg-carbon-950 dark:text-carbon-100 transition-colors duration-200">
         <ThemeProvider>
           <VideoLoader />
-=======
-      <body className="font-sans antialiased bg-[#FAF9FD] text-slate-800 dark:bg-carbon-950 dark:text-carbon-100 transition-colors duration-200">
-        <VideoLoader />
-        <ThemeProvider>
->>>>>>> main
           <AuthProvider>
             <ToastProvider>{children}</ToastProvider>
           </AuthProvider>

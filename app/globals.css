@@ -9,19 +9,11 @@
   --background-end-rgb: 248, 250, 252;
 }
 
-<<<<<<< HEAD
-.dark {
-  color-scheme: dark;
-  --foreground-rgb: 245, 245, 247;
-  --background-start-rgb: 13, 13, 15;
-  --background-end-rgb: 18, 18, 20;
-=======
 html.dark {
   color-scheme: dark;
   --foreground-rgb: 244, 244, 245;
   --background-start-rgb: 8, 8, 10;
   --background-end-rgb: 17, 17, 20;
->>>>>>> main
 }
 
 body {
@@ -29,21 +21,14 @@ body {
   background-color: #FAF9FD;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
-<<<<<<< HEAD
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.dark body {
-  background-color: #0D0D0F;
-=======
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 html.dark body {
   background-color: #08080A;
   color: #f4f4f5;
->>>>>>> main
 }
 
 /* Custom scrollbar matching pastel aesthetic */
@@ -56,8 +41,8 @@ html.dark body {
   background: #f1f5f9;
 }
 
-.dark ::-webkit-scrollbar-track {
-  background: #141416;
+html.dark ::-webkit-scrollbar-track {
+  background: #111114;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -65,20 +50,8 @@ html.dark body {
   border-radius: 4px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #2e2e32;
-}
-
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
-}
-
-<<<<<<< HEAD
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #45454b;
-=======
-html.dark ::-webkit-scrollbar-track {
-  background: #111114;
 }
 
 html.dark ::-webkit-scrollbar-thumb {
@@ -87,7 +60,6 @@ html.dark ::-webkit-scrollbar-thumb {
 
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #404048;
->>>>>>> main
 }
 
 ::selection {
@@ -95,13 +67,6 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   color: #1e293b;
 }
 
-<<<<<<< HEAD
-.dark ::selection {
-  background-color: #473392;
-  color: #f8fafc;
-}
-
-=======
 html.dark ::selection {
   background-color: rgba(134, 108, 230, 0.35);
   color: #f8fafc;
@@ -115,5 +80,3 @@ html.dark ::selection {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
->>>>>>> main

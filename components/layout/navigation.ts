@@ -5,6 +5,7 @@ import {
   Users,
   Briefcase,
   UserCheck,
+  KeyRound,
   LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ export interface NavPermissions {
   canAccessCMS: boolean;
   canManageUsers: boolean;
   canManageRoles: boolean;
+  isAdmin?: boolean;
 }
 
 /**
@@ -35,6 +37,7 @@ export function getNavItems({
   canAccessCMS,
   canManageUsers,
   canManageRoles,
+  isAdmin,
 }: NavPermissions): NavItem[] {
   return [
     {
@@ -81,6 +84,15 @@ export function getNavItems({
       badge: "RBAC",
       accent: "peach" as const,
       visible: canManageUsers || canManageRoles,
+    },
+    {
+      name: "Admin Security",
+      shortName: "Security",
+      href: "/security",
+      icon: KeyRound,
+      badge: "Vault",
+      accent: "peach" as const,
+      visible: Boolean(isAdmin),
     },
     {
       name: "My Profile",
