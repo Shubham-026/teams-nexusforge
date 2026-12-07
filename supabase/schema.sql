@@ -285,3 +285,40 @@ create policy "Enable all on admin_settings"
   using (true)
   with check (true);
 
+-- ------------------------------------------------------------------------------
+-- G. WHATSAPP AI OUTREACH ENGINE LOGS (SALES, LEAD MANAGER, CEO, CTO)
+-- ------------------------------------------------------------------------------
+create table if not exists public.outreach_leads (
+  id text primary key,
+  business_name text not null,
+  phone text not null default '',
+  recommended_service text not null default 'Website + GBP Setup',
+  detected_gap text not null default '',
+  service_mode text not null default 'Auto-Detect Best Pitch (Smart)',
+  tone text not null default 'Short English',
+  message text not null default '',
+  status text not null default 'Pending' check (status in ('Pending', 'Sent', 'Skipped', 'Error')),
+  status_reason text,
+  created_by text,
+  created_by_name text,
+  crm_lead_id uuid references public.crm_leads(id) on delete set null,
+  created_at timestamptz default now(),
+  sent_at timestamptz
+);
+
+-- Ensure status_reason and expanded status check constraint exist on existing deployments
+alter table public.outreach_leads add column if not exists status_reason text;
+alter table public.outreach_leads drop constraint if exists outreach_leads_status_check;
+alter table public.outreach_leads add constraint outreach_leads_status_check
+  check (status in ('Pending', 'Sent', 'Skipped', 'Error'));
+
+alter table public.outreach_leads enable row level security;
+
+drop policy if exists "Enable all on outreach_leads" on public.outreach_leads;
+create policy "Enable all on outreach_leads"
+  on public.outreach_leads
+  for all
+  to public
+  using (true)
+  with check (true);
+

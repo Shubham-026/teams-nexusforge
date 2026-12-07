@@ -9,8 +9,21 @@ import {
   updateTaskStatus,
   getCRMLeads,
   updateCRMLeadStatus,
+  getOutreachLeads,
 } from "@/lib/supabase";
-import { Task, CRMLead, TaskStatus, LeadStatus, UserRole } from "@/lib/types";
+import {
+  Task,
+  CRMLead,
+  OutreachLead,
+  TaskStatus,
+  LeadStatus,
+  UserRole,
+} from "@/lib/types";
+import {
+  calculateOutreachStats,
+  formatOutreachDateShort,
+  loadLocalOutreachLeads,
+} from "@/lib/outreach";
 import { getTaskAssigneeIds, getTaskAssignees } from "@/lib/taskUtils";
 import {
   Kanban,
@@ -34,14 +47,22 @@ import {
   Check,
   XCircle,
   Loader2,
+  MessageSquare,
+  Flame,
+  AlertTriangle,
+  Send,
 } from "lucide-react";
 
 export const UserDashboard: React.FC = () => {
-  const { user, teamMember, role, isAdmin, isCEO, isSales, isLead } = useAuth();
+  const { user, teamMember, role, isAdmin, isCEO, isSales, isLead, canAccessCRM } = useAuth();
   const { success, error: toastError } = useToast();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [leads, setLeads] = useState<CRMLead[]>([]);
+  const [outreachLeads, setOutreachLeads] = useState<OutreachLead[]>([]);
+  const [outreachFilter, setOutreachFilter] = useState<
+    "all" | "issues" | "Sent" | "Pending"
+  >("all");
   const [loading, setLoading] = useState(true);
 
   // Task Filter State
@@ -54,17 +75,44 @@ export const UserDashboard: React.FC = () => {
     isAdmin || isCEO ? "all" : "assigned"
   );
 
-  const isSalesOrLeadManager = isSales || isLead || isAdmin || isCEO;
+  const isSalesOrLeadManager = canAccessCRM || isSales || isLead || isAdmin || isCEO;
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [fetchedTasks, fetchedLeads] = await Promise.all([
+      const [fetchedTasks, fetchedLeads, fetchedOutreach] = await Promise.all([
         getTasks().catch(() => []),
         isSalesOrLeadManager ? getCRMLeads().catch(() => []) : Promise.resolve([]),
+        isSalesOrLeadManager
+          ? getOutreachLeads().catch(() => ({ leads: [] as OutreachLead[], tableMissing: true }))
+          : Promise.resolve({ leads: [] as OutreachLead[], tableMissing: true }),
       ]);
       setTasks(fetchedTasks);
       setLeads(fetchedLeads);
+
+      if (isSalesOrLeadManager) {
+        const localOutreach = loadLocalOutreachLeads();
+        const localById = new Map(localOutreach.map((l) => [l.id, l]));
+        const cloudById = new Set(fetchedOutreach.leads.map((l) => l.id));
+        const mergedOutreach = [
+          ...fetchedOutreach.leads.map((c) => {
+            const local = localById.get(c.id);
+            return {
+              ...c,
+              statusReason: c.statusReason || local?.statusReason || null,
+              rawText: c.rawText || local?.rawText || null,
+              crmLeadId: c.crmLeadId || local?.crmLeadId || null,
+            };
+          }),
+          ...localOutreach.filter((l) => !cloudById.has(l.id)),
+        ].sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        setOutreachLeads(mergedOutreach);
+      } else {
+        setOutreachLeads([]);
+      }
     } catch (err: any) {
       console.warn("Error fetching dashboard telemetry:", err);
     } finally {
@@ -476,6 +524,14 @@ export const UserDashboard: React.FC = () => {
               )}
 
               <Link
+                href="/outreach"
+                className="flex items-center gap-1 rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-2.5 py-1 text-xs font-semibold text-pastel-mint-600 dark:text-pastel-mint-300 hover:bg-pastel-mint-100 dark:hover:bg-pastel-mint-500/25 transition-all"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Outreach Engine</span>
+              </Link>
+
+              <Link
                 href="/crm"
                 className="flex items-center gap-1 rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 px-2.5 py-1 text-xs font-semibold text-pastel-sky-500 dark:text-pastel-sky-300 hover:bg-pastel-sky-100 dark:hover:bg-pastel-sky-500/25 transition-all"
               >
@@ -756,6 +812,236 @@ export const UserDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* 3B. AI OUTREACH ENGINE LOG & SKIP/ERROR REASONS */}
+      {isSalesOrLeadManager && (() => {
+        const outreachStats = calculateOutreachStats(outreachLeads);
+        const filteredOutreach = outreachLeads.filter((item) => {
+          if (outreachFilter === "issues") {
+            return item.status === "Skipped" || item.status === "Error";
+          }
+          if (outreachFilter === "Sent") return item.status === "Sent";
+          if (outreachFilter === "Pending") return item.status === "Pending";
+          return true;
+        });
+
+        return (
+          <div className="space-y-4 rounded-lg border border-pastel-mint-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm">
+            {/* Section Header */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-carbon-800 pb-4">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-600 dark:text-pastel-mint-300 shadow-soft-sm">
+                  <Send className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
+                    Outreach Log &amp; Skip / Error Reasons
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-carbon-400">
+                    {outreachStats.todaySent} sent today · {outreachStats.streakDays}d streak ·{" "}
+                    {outreachStats.skippedCount} skipped · {outreachStats.errorCount} errors
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-950 p-0.5">
+                  {(
+                    [
+                      { key: "all", label: `All (${outreachLeads.length})` },
+                      {
+                        key: "issues",
+                        label: `Skipped & Errors (${
+                          outreachStats.skippedCount + outreachStats.errorCount
+                        })`,
+                      },
+                      { key: "Sent", label: `Sent (${outreachStats.totalSent})` },
+                      { key: "Pending", label: `Pending (${outreachStats.pendingCount})` },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setOutreachFilter(tab.key)}
+                      className={`rounded px-2 py-1 text-[11px] font-semibold transition-all ${
+                        outreachFilter === tab.key
+                          ? "bg-white dark:bg-carbon-800 text-slate-900 dark:text-carbon-100 shadow-soft-sm"
+                          : tab.key === "issues" &&
+                            outreachStats.skippedCount + outreachStats.errorCount > 0
+                          ? "text-rose-600 dark:text-rose-300"
+                          : "text-slate-500 dark:text-carbon-400"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <Link
+                  href="/outreach"
+                  className="inline-flex items-center gap-1 rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-pastel-mint-700 dark:text-pastel-mint-300 hover:bg-pastel-mint-100"
+                >
+                  <span>Open Outreach Engine</span>
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Summary KPI Strip */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="rounded-md border border-pastel-mint-200/70 dark:border-carbon-800 bg-pastel-mint-50/40 dark:bg-carbon-950 px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-carbon-400">
+                  Daily Outreach
+                </span>
+                <p className="mt-0.5 text-base font-bold text-slate-900 dark:text-carbon-100">
+                  {outreachStats.todaySent}
+                </p>
+              </div>
+              <div className="rounded-md border border-pastel-peach-200/70 dark:border-carbon-800 bg-pastel-peach-50/40 dark:bg-carbon-950 px-3 py-2">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-carbon-400">
+                  <Flame className="h-3 w-3 text-pastel-peach-500" />
+                  Streak
+                </span>
+                <p className="mt-0.5 text-base font-bold text-slate-900 dark:text-carbon-100">
+                  {outreachStats.streakDays}d
+                </p>
+              </div>
+              <div className="rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950 px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-carbon-400">
+                  Sent Total
+                </span>
+                <p className="mt-0.5 text-base font-bold text-slate-900 dark:text-carbon-100">
+                  {outreachStats.totalSent}
+                </p>
+              </div>
+              <div className="rounded-md border border-pastel-sky-200/70 dark:border-carbon-800 bg-pastel-sky-50/40 dark:bg-carbon-950 px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-carbon-400">
+                  Pending
+                </span>
+                <p className="mt-0.5 text-base font-bold text-slate-900 dark:text-carbon-100">
+                  {outreachStats.pendingCount}
+                </p>
+              </div>
+              <div className="rounded-md border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/15 px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  Skipped
+                </span>
+                <p className="mt-0.5 text-base font-bold text-amber-800 dark:text-amber-200">
+                  {outreachStats.skippedCount}
+                </p>
+              </div>
+              <div className="rounded-md border border-rose-200/80 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/15 px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                  Errors
+                </span>
+                <p className="mt-0.5 text-base font-bold text-rose-800 dark:text-rose-200">
+                  {outreachStats.errorCount}
+                </p>
+              </div>
+            </div>
+
+            {/* Outreach Activity & Reasons List */}
+            {filteredOutreach.length === 0 ? (
+              <div className="rounded-md border border-dashed border-slate-200 dark:border-carbon-800 py-8 px-4 text-center text-xs text-slate-400 dark:text-carbon-500">
+                {outreachLeads.length === 0
+                  ? "No outreach logs recorded yet. Generate or import leads in the Outreach Engine."
+                  : "No outreach entries match this filter."}
+              </div>
+            ) : (
+              <ul className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                {filteredOutreach.slice(0, 20).map((item) => {
+                  const isSent = item.status === "Sent";
+                  const isSkipped = item.status === "Skipped";
+                  const isError = item.status === "Error";
+                  const isIssue = isSkipped || isError;
+
+                  return (
+                    <li
+                      key={item.id}
+                      className={`rounded-md border p-3 ${
+                        isError
+                          ? "border-rose-200/90 dark:border-rose-500/30 bg-rose-50/40 dark:bg-rose-950/15"
+                          : isSkipped
+                          ? "border-amber-200/90 dark:border-amber-500/30 bg-amber-50/35 dark:bg-amber-950/10"
+                          : "border-slate-200/80 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-xs font-bold text-slate-800 dark:text-carbon-100">
+                              {item.businessName}
+                            </span>
+                            {item.phoneNumber && (
+                              <span className="text-[11px] font-mono text-slate-500 dark:text-carbon-400">
+                                +91 {item.phoneNumber}
+                              </span>
+                            )}
+                            {item.crmLeadId && (
+                              <span className="rounded border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-sky-700 dark:text-pastel-sky-300">
+                                Synced to CRM
+                              </span>
+                            )}
+                          </div>
+                          {!isIssue && (
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-carbon-400">
+                              <span className="font-semibold text-slate-700 dark:text-carbon-300">
+                                [{item.recommendedService}]
+                              </span>{" "}
+                              {item.detectedGap}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[10px] text-slate-400 dark:text-carbon-500">
+                            {formatOutreachDateShort(item.createdAt)}
+                          </span>
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+                              isSent
+                                ? "border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-700 dark:text-pastel-mint-300"
+                                : isError
+                                ? "border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                : isSkipped
+                                ? "border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                : "border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-pastel-sky-700 dark:text-pastel-sky-300"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isIssue && (
+                        <div
+                          className={`mt-2 flex items-start gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] ${
+                            isError
+                              ? "border-rose-200/80 dark:border-rose-500/30 bg-rose-50/80 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                              : "border-amber-200/80 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                          }`}
+                        >
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <span className="leading-snug break-words">
+                            <strong className="font-semibold">
+                              {isError ? "Error Reason:" : "Skip Reason:"}
+                            </strong>{" "}
+                            {item.statusReason ||
+                              item.detectedGap ||
+                              (isError
+                                ? "Generation request failed."
+                                : "Skipped duplicate lead.")}
+                          </span>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })()}
 
       {/* 4. MY ASSIGNED TASKS & DELIVERABLES (For Every User) */}
       <div className="space-y-4 rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm">

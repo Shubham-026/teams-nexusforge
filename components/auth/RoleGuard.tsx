@@ -9,6 +9,7 @@ import { ShieldAlert, Loader2 } from "lucide-react";
 interface RoleGuardProps {
   children: React.ReactNode;
   allowedRoles: UserRole[];
+  requiredPermission?: "crm" | "cms" | "users" | "roles";
   fallbackPath?: string;
   moduleName?: string;
 }
@@ -16,13 +17,33 @@ interface RoleGuardProps {
 export const RoleGuard: React.FC<RoleGuardProps> = ({
   children,
   allowedRoles,
+  requiredPermission,
   fallbackPath = "/dashboard",
   moduleName = "this module",
 }) => {
-  const { role, loading, user } = useAuth();
+  const {
+    role,
+    loading,
+    user,
+    canAccessCRM,
+    canAccessCMS,
+    canManageUsers,
+    canManageRoles,
+  } = useAuth();
   const router = useRouter();
 
-  const isAuthorized = allowedRoles.includes(role);
+  const hasDynamicPermission =
+    requiredPermission === "crm"
+      ? canAccessCRM
+      : requiredPermission === "cms"
+      ? canAccessCMS
+      : requiredPermission === "users"
+      ? canManageUsers
+      : requiredPermission === "roles"
+      ? canManageRoles
+      : false;
+
+  const isAuthorized = allowedRoles.includes(role) || hasDynamicPermission;
 
   useEffect(() => {
     if (!loading && user && !isAuthorized) {
