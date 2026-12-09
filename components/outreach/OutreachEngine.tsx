@@ -90,6 +90,12 @@ export const OutreachEngine: React.FC = () => {
   const [senderName, setSenderName] = useState("Atul");
   const [autoSyncCRM, setAutoSyncCRM] = useState(true);
   const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean | null>(null);
+  const [serverApiError, setServerApiError] = useState<string | null>(null);
+  const [mapsKeyConfigured, setMapsKeyConfigured] = useState<boolean | null>(null);
+  const [serverEnvDiagnostics, setServerEnvDiagnostics] = useState<{
+    vercelEnv: string | null;
+    gitBranch: string | null;
+  } | null>(null);
 
   // Sync & storage state
   const [leads, setLeads] = useState<OutreachLead[]>([]);
@@ -235,12 +241,35 @@ export const OutreachEngine: React.FC = () => {
       // ignore storage errors
     }
 
-    fetch("/api/outreach/generate")
-      .then((res) => res.json())
-      .then((data) => {
-        setServerKeyConfigured(Boolean(data?.serverKeyConfigured));
+    fetch("/api/outreach/generate", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || typeof data.serverKeyConfigured !== "boolean") {
+          setServerApiError(
+            data?.error ||
+              `/api/outreach/generate returned HTTP ${res.status}. Check Vercel Function logs or redeploy latest commit.`
+          );
+          return;
+        }
+        setServerApiError(null);
+        setServerKeyConfigured(Boolean(data.serverKeyConfigured));
+        setServerEnvDiagnostics({
+          vercelEnv: data?.vercelEnv || null,
+          gitBranch: data?.gitBranch || null,
+        });
       })
-      .catch(() => setServerKeyConfigured(false));
+      .catch((err) => {
+        setServerApiError(err?.message || "Could not reach /api/outreach/generate.");
+      });
+
+    fetch("/api/outreach/maps-leads", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && typeof data.placesKeyConfigured === "boolean") {
+          setMapsKeyConfigured(Boolean(data.placesKeyConfigured));
+        }
+      })
+      .catch(() => {});
 
     syncFromBackend();
 
@@ -1466,13 +1495,49 @@ export const OutreachEngine: React.FC = () => {
         </section>
       )}
 
-      {/* Server Env Key Warning Banner (only shown if .env GEMINI_API_KEY is empty) */}
-      {serverKeyConfigured === false && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-300" />
+      {/* API Route Runtime Error Banner (distinct from missing GEMINI_API_KEY) */}
+      {serverApiError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-xs text-rose-800 dark:text-rose-200">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-300" />
             <span>
-              <strong>Server Configuration Required:</strong> Set <code className="font-mono font-semibold">GEMINI_API_KEY</code> in <code className="font-mono">.env</code> (and Vercel environment variables) and restart the server.
+              <strong>Outreach API Error:</strong> {serverApiError}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Server Env Key Warning Banner (only shown if .env GEMINI_API_KEY is empty) */}
+      {!serverApiError && serverKeyConfigured === false && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-300" />
+            <span>
+              <strong>Server Configuration Required:</strong>{" "}
+              {serverEnvDiagnostics?.vercelEnv ? (
+                <>
+                  No Gemini key found in Vercel{" "}
+                  <code className="font-mono font-semibold">
+                    {serverEnvDiagnostics.vercelEnv}
+                  </code>{" "}
+                  environment
+                  {serverEnvDiagnostics.gitBranch
+                    ? ` (branch: ${serverEnvDiagnostics.gitBranch})`
+                    : ""}
+                  . In Vercel{" "}
+                  <strong>Settings → Environment Variables</strong>, add{" "}
+                  <code className="font-mono font-semibold">GEMINI_API_KEY</code>{" "}
+                  with both <strong>Production</strong> &amp;{" "}
+                  <strong>Preview</strong> enabled (no quotes), then trigger a{" "}
+                  <strong>Redeploy</strong>.
+                </>
+              ) : (
+                <>
+                  Set <code className="font-mono font-semibold">GEMINI_API_KEY</code>{" "}
+                  in <code className="font-mono">.env.local</code> /{" "}
+                  <code className="font-mono">.env</code> and restart the server.
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -1872,6 +1937,21 @@ export const OutreachEngine: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-3.5">
+                {mapsKeyConfigured === false && (
+                  <div className="flex items-start gap-2 rounded-md border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-300" />
+                    <span>
+                      <strong>Google Maps Key Recommended:</strong>{" "}
+                      <code className="font-mono font-semibold">GOOGLE_MAPS_API_KEY</code> or{" "}
+                      <code className="font-mono font-semibold">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> is not set
+                      {serverEnvDiagnostics?.vercelEnv
+                        ? ` in Vercel "${serverEnvDiagnostics.vercelEnv}" (check Production & Preview + Redeploy)`
+                        : " in .env.local"}
+                      . Scanning will attempt Gemini Maps Grounding instead.
+                    </span>
+                  </div>
+                )}
+
                 {/* Coordinates + Radius Inputs */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                   <div className="sm:col-span-7">
