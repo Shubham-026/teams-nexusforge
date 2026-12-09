@@ -671,28 +671,40 @@ export async function deleteCustomRole(roleId: string): Promise<void> {
 // OUTREACH ENGINE API FUNCTIONS
 // ==========================================
 
-function isOutreachTableMissing(err: any): boolean {
-  if (!err) return false;
-  const code = String(err.code || "");
-  const msg = String(err.message || "").toLowerCase();
-  return (
-    code === "42P01" ||
-    code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("could not find the table") ||
-    msg.includes("schema cache")
-  );
-}
-
 function isOutreachSchemaDrift(err: any): boolean {
   if (!err) return false;
   const code = String(err.code || "");
   const msg = String(err.message || "").toLowerCase();
   return (
     code === "42703" ||
+    code === "PGRST204" ||
     code === "23514" ||
     msg.includes("status_reason") ||
-    msg.includes("check constraint")
+    msg.includes("check constraint") ||
+    (msg.includes("column") && msg.includes("schema cache"))
+  );
+}
+
+function isOutreachForeignKeyViolation(err: any): boolean {
+  if (!err) return false;
+  const code = String(err.code || "");
+  const msg = String(err.message || "").toLowerCase();
+  return (
+    code === "23503" ||
+    msg.includes("outreach_leads_crm_lead_id_fkey") ||
+    msg.includes("foreign key constraint")
+  );
+}
+
+function isOutreachTableMissing(err: any): boolean {
+  if (!err || isOutreachSchemaDrift(err)) return false;
+  const code = String(err.code || "");
+  const msg = String(err.message || "").toLowerCase();
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    msg.includes("could not find the table") ||
+    msg.includes("relation")
   );
 }
 
@@ -783,26 +795,43 @@ export async function upsertOutreachLeads(leads: OutreachLead[]): Promise<{
   if (leads.length === 0) return { tableMissing: false };
   try {
     const client = getSupabaseClient();
-    const { error } = await client
-      .from("outreach_leads")
-      .upsert(leads.map((l) => mapOutreachLeadToRow(l, true)), { onConflict: "id" });
+    const runUpsert = (rows: Record<string, any>[]) =>
+      client.from("outreach_leads").upsert(rows, { onConflict: "id" });
+
+    let workingLeads = leads;
+    let { error } = await runUpsert(
+      workingLeads.map((l) => mapOutreachLeadToRow(l, true))
+    );
+
+    // Clear stale crmLeadId references (deleted CRM rows) and retry cleanly
+    if (error && isOutreachForeignKeyViolation(error)) {
+      workingLeads = workingLeads.map((l) => ({ ...l, crmLeadId: null }));
+      ({ error } = await runUpsert(
+        workingLeads.map((l) => mapOutreachLeadToRow(l, true))
+      ));
+    }
 
     if (error) {
-      if (isOutreachTableMissing(error)) return { tableMissing: true };
       if (isOutreachSchemaDrift(error)) {
         // Fallback for DBs running the initial schema without status_reason or Skipped/Error status check
-        const compatLeads = leads.filter(
+        const compatLeads = workingLeads.filter(
           (l) => l.status === "Pending" || l.status === "Sent"
         );
         if (compatLeads.length > 0) {
-          await client
-            .from("outreach_leads")
-            .upsert(compatLeads.map((l) => mapOutreachLeadToRow(l, false)), {
-              onConflict: "id",
-            });
+          const { error: compatErr } = await runUpsert(
+            compatLeads.map((l) => mapOutreachLeadToRow(l, false))
+          );
+          if (compatErr && isOutreachForeignKeyViolation(compatErr)) {
+            await runUpsert(
+              compatLeads.map((l) =>
+                mapOutreachLeadToRow({ ...l, crmLeadId: null }, false)
+              )
+            );
+          }
         }
         return { tableMissing: false };
       }
+      if (isOutreachTableMissing(error)) return { tableMissing: true };
       throw error;
     }
     return { tableMissing: false };
@@ -825,20 +854,38 @@ export async function patchOutreachLead(
 ): Promise<{ tableMissing: boolean }> {
   try {
     const client = getSupabaseClient();
-    const { error } = await client
+    let workingPatch = patch;
+    let { error } = await client
       .from("outreach_leads")
-      .update(patch)
+      .update(workingPatch)
       .eq("id", id);
 
+    if (error && isOutreachForeignKeyViolation(error)) {
+      workingPatch = { ...workingPatch, crm_lead_id: null };
+      ({ error } = await client
+        .from("outreach_leads")
+        .update(workingPatch)
+        .eq("id", id));
+    }
+
     if (error) {
-      if (isOutreachTableMissing(error)) return { tableMissing: true };
       if (isOutreachSchemaDrift(error)) {
-        const { status_reason: _ignored, ...rest } = patch;
+        const { status_reason: _ignored, ...rest } = workingPatch;
         if (rest.status !== "Skipped" && rest.status !== "Error") {
-          await client.from("outreach_leads").update(rest).eq("id", id);
+          const { error: restErr } = await client
+            .from("outreach_leads")
+            .update(rest)
+            .eq("id", id);
+          if (restErr && isOutreachForeignKeyViolation(restErr)) {
+            await client
+              .from("outreach_leads")
+              .update({ ...rest, crm_lead_id: null })
+              .eq("id", id);
+          }
         }
         return { tableMissing: false };
       }
+      if (isOutreachTableMissing(error)) return { tableMissing: true };
       throw error;
     }
     return { tableMissing: false };

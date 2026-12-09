@@ -193,9 +193,18 @@ export const OutreachEngine: React.FC = () => {
       }
 
       setTableMissing(false);
+      const validCrmIds = new Set(crmData.map((c) => c.id));
+      const sanitizedLocalLeads = localLeads.map((l) =>
+        l?.crmLeadId && !validCrmIds.has(l.crmLeadId)
+          ? { ...l, crmLeadId: null }
+          : l
+      );
+
       const cloudLeads = outreachRes.leads;
       const cloudIds = new Set(cloudLeads.map((l) => l.id));
-      const missingFromCloud = localLeads.filter((l) => l?.id && !cloudIds.has(l.id));
+      const missingFromCloud = sanitizedLocalLeads.filter(
+        (l) => l?.id && !cloudIds.has(l.id)
+      );
 
       if (missingFromCloud.length > 0) {
         await upsertOutreachLeads(missingFromCloud);
