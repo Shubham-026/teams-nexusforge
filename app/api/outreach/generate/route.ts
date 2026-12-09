@@ -5,7 +5,15 @@ import {
   DEFAULT_OUTREACH_MODEL,
   normalizeGeminiExtraction,
 } from "@/lib/outreach";
+import {
+  callGeminiWithFallback,
+  formatMissingGeminiKeyMessage,
+  resolveServerGeminiKey,
+} from "@/lib/serverEnv";
 import { OutreachServiceSelection, OutreachTone } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 const ALLOWED_MODELS = new Set([
   "gemini-3.5-flash-lite",
@@ -23,41 +31,22 @@ const FALLBACK_MODELS = [
   "gemini-flash-latest",
 ];
 
-function getServerGeminiKey(): string {
-  return (process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || "").trim();
-}
-
-async function callGeminiModel({
-  apiKey,
-  model,
-  payload,
-}: {
-  apiKey: string;
-  model: string;
-  payload: ReturnType<typeof buildGeminiOutreachPayload>;
-}) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent`;
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await response.json().catch(() => null);
-  return { response, data };
-}
-
 export async function GET() {
-  return NextResponse.json({
-    serverKeyConfigured: getServerGeminiKey().length > 0,
-    defaultModel: DEFAULT_OUTREACH_MODEL,
-  });
+  const { key, diagnostics } = resolveServerGeminiKey();
+  return NextResponse.json(
+    {
+      serverKeyConfigured: key.length > 0,
+      defaultModel: DEFAULT_OUTREACH_MODEL,
+      vercelEnv: diagnostics.vercelEnv,
+      gitBranch: diagnostics.gitBranch,
+      matchedVar: diagnostics.matchedVar,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -87,14 +76,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const effectiveKey = getServerGeminiKey();
+    const { key: effectiveKey, diagnostics } = resolveServerGeminiKey();
 
     if (!effectiveKey) {
       return NextResponse.json(
         {
-          error:
-            "GEMINI_API_KEY is missing in server environment (.env). Add GEMINI_API_KEY to .env (or Vercel environment variables) and restart the server.",
+          error: formatMissingGeminiKeyMessage(diagnostics),
           code: "MISSING_ENV_KEY",
+          vercelEnv: diagnostics.vercelEnv,
+          gitBranch: diagnostics.gitBranch,
         },
         { status: 500 }
       );
@@ -131,24 +121,11 @@ export async function POST(req: NextRequest) {
       senderName,
     });
 
-    let { response, data } = await callGeminiModel({
+    const { response, data } = await callGeminiWithFallback({
       apiKey: effectiveKey,
-      model: chosenModel,
+      models: [chosenModel, ...FALLBACK_MODELS],
       payload,
     });
-
-    // Automatic fallback to active Gemini models if requested model returns 404 (e.g., deprecated for new keys)
-    if (!response.ok && response.status === 404) {
-      for (const fallbackModel of FALLBACK_MODELS) {
-        if (fallbackModel === chosenModel) continue;
-        ({ response, data } = await callGeminiModel({
-          apiKey: effectiveKey,
-          model: fallbackModel,
-          payload,
-        }));
-        if (response.ok || response.status !== 404) break;
-      }
-    }
 
     if (!response.ok) {
       const reason = data?.error?.details?.[0]?.reason;
@@ -156,7 +133,7 @@ export async function POST(req: NextRequest) {
         data?.error?.message || `Gemini API error (HTTP ${response.status})`;
       if (response.status === 401 || reason === "ACCESS_TOKEN_TYPE_UNSUPPORTED") {
         apiMsg =
-          "Invalid GEMINI_API_KEY in .env / .env.local (401 ACCESS_TOKEN_TYPE_UNSUPPORTED). Use a valid Gemini API key from aistudio.google.com/apikey (starts with AIza...) or allow Generative Language API on your Google Cloud key, then restart the server.";
+          "Invalid or rejected Gemini API key in server environment (401 ACCESS_TOKEN_TYPE_UNSUPPORTED). Verify your key in Google AI Studio / Cloud Console and redeploy.";
       }
       return NextResponse.json(
         { error: apiMsg, code: response.status === 401 ? "INVALID_API_KEY" : undefined },

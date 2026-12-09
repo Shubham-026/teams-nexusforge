@@ -10,11 +10,21 @@ import {
   scoreGoogleMapsLead,
 } from "@/lib/outreach";
 import {
+  callGeminiWithFallback,
+  formatMissingGeminiKeyMessage,
+  formatMissingMapsKeyMessage,
+  resolveGoogleMapsKey,
+  resolveServerGeminiKey,
+} from "@/lib/serverEnv";
+import {
   GoogleMapsLead,
   GoogleMapsLeadPriority,
   OutreachService,
   OutreachServiceSelection,
 } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 const MAPS_FIELD_MASK = [
   "places.id",
@@ -35,23 +45,6 @@ const MAPS_FIELD_MASK = [
 ].join(",");
 
 const PRIORITY_RANK = { HOT: 0, WARM: 1, COLD: 2 } as const;
-
-function getGoogleMapsKey(): string {
-  return (
-    process.env.GOOGLE_MAPS_API_KEY ||
-    process.env.GOOGLE_PLACES_API_KEY ||
-    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
-    ""
-  ).trim();
-}
-
-function getGeminiKey(): string {
-  return (
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_GEMINI_API_KEY ||
-    ""
-  ).trim();
-}
 
 function extractCityFromPlace(place: any): string {
   const components = Array.isArray(place?.addressComponents)
@@ -325,51 +318,29 @@ async function fetchViaGeminiMapsGrounding({
     "gemini-flash-latest",
   ];
 
-  let lastStatus = 500;
-  let lastError = "Gemini Maps Grounding request failed.";
-  let data: any = null;
-
-  for (const model of modelsToTry) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
+  const { response: mapsGroundingRes, data } = await callGeminiWithFallback({
+    apiKey,
+    models: modelsToTry,
+    payload: {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      tools: [{ googleMaps: {} }],
+      toolConfig: {
+        retrievalConfig: {
+          latLng: { latitude, longitude },
         },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          tools: [{ googleMaps: {} }],
-          toolConfig: {
-            retrievalConfig: {
-              latLng: { latitude, longitude },
-            },
-          },
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+      },
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json",
+      },
+    },
+  });
 
-    const parsed = await res.json().catch(() => null);
-    if (res.ok) {
-      data = parsed;
-      break;
-    }
-
-    lastStatus = res.status;
-    lastError = parsed?.error?.message || `Gemini API HTTP ${res.status}`;
-    if (res.status !== 404) break;
-  }
-
-  if (!data) {
-    const err = new Error(lastError) as Error & { status?: number };
-    err.status = lastStatus;
+  if (!mapsGroundingRes.ok || !data) {
+    const err = new Error(
+      data?.error?.message || `Gemini API HTTP ${mapsGroundingRes.status}`
+    ) as Error & { status?: number };
+    err.status = mapsGroundingRes.status;
     throw err;
   }
 
@@ -513,39 +484,19 @@ async function qualifyGoogleMapsLeadsWithAI({
     "gemini-flash-latest",
   ];
 
-  let data: any = null;
-  let lastError: string | null = null;
+  const { response: qualRes, data } = await callGeminiWithFallback({
+    apiKey,
+    models: modelsToTry,
+    payload,
+  });
 
-  for (const model of modelsToTry) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-
-    const parsed = await res.json().catch(() => null);
-    if (res.ok) {
-      data = parsed;
-      break;
-    }
-
-    lastError = parsed?.error?.message || `Gemini qualification HTTP ${res.status}`;
-    if (res.status !== 404) break;
-  }
-
-  if (!data) {
+  if (!qualRes.ok || !data) {
     return {
       leads,
       applied: false,
-      error: lastError || "AI qualification unavailable; showing unfiltered Maps leads.",
+      error:
+        data?.error?.message ||
+        `Gemini qualification HTTP ${qualRes.status}`,
     };
   }
 
@@ -647,10 +598,23 @@ function sortMapsLeads(leads: GoogleMapsLead[]): GoogleMapsLead[] {
 }
 
 export async function GET() {
-  return NextResponse.json({
-    placesKeyConfigured: getGoogleMapsKey().length > 0,
-    geminiKeyConfigured: getGeminiKey().length > 0,
-  });
+  const { key: geminiKey, diagnostics } = resolveServerGeminiKey();
+  const { key: mapsKey, diagnostics: mapsDiagnostics } = resolveGoogleMapsKey();
+  return NextResponse.json(
+    {
+      placesKeyConfigured: mapsKey.length > 0,
+      geminiKeyConfigured: geminiKey.length > 0,
+      vercelEnv: diagnostics.vercelEnv,
+      gitBranch: diagnostics.gitBranch,
+      matchedGeminiVar: diagnostics.matchedVar,
+      matchedMapsVar: mapsDiagnostics.matchedVar,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -701,13 +665,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const geminiKey = getGeminiKey();
+    const { key: geminiKey, diagnostics } = resolveServerGeminiKey();
 
     // Direct AI re-qualification mode for already scanned leads (saves Google Places API calls)
     if (Array.isArray(leadsToQualify) && leadsToQualify.length > 0) {
       if (!geminiKey) {
         return NextResponse.json(
-          { error: "GEMINI_API_KEY is missing in .env.local for AI lead filtering." },
+          {
+            error: formatMissingGeminiKeyMessage(diagnostics),
+            code: "MISSING_ENV_KEY",
+          },
           { status: 500 }
         );
       }
@@ -766,7 +733,7 @@ export async function POST(req: NextRequest) {
     const effectiveRadiusMeters = Math.round(effectiveRadiusKm * 1000);
     const cappedMaxResults = Math.min(40, Math.max(1, Number(maxResults) || 20));
 
-    const mapsKey = getGoogleMapsKey();
+    const { key: mapsKey, diagnostics: mapsDiagnostics } = resolveGoogleMapsKey();
 
     let leads: GoogleMapsLead[] = [];
     let provider: "google_places" | "gemini_google_maps" = "google_places";
@@ -798,8 +765,9 @@ export async function POST(req: NextRequest) {
         if (status === 429) {
           return NextResponse.json(
             {
-              error:
-                "Gemini Google Maps Grounding returned quota limit (429 — free tier has restricted Maps Grounding quota). Add GOOGLE_MAPS_API_KEY (Places API New) in .env.local or enable billing on your GEMINI_API_KEY, then restart the server.",
+              error: `Gemini Google Maps Grounding returned quota limit (429). ${formatMissingMapsKeyMessage(
+                mapsDiagnostics
+              )}`,
               code: "MAPS_KEY_OR_BILLING_REQUIRED",
             },
             { status: 429 }
@@ -813,9 +781,10 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json(
         {
-          error:
-            "Neither GOOGLE_MAPS_API_KEY nor GEMINI_API_KEY is configured in .env.local.",
+          error: formatMissingGeminiKeyMessage(diagnostics),
           code: "MISSING_ENV_KEY",
+          vercelEnv: diagnostics.vercelEnv,
+          gitBranch: diagnostics.gitBranch,
         },
         { status: 500 }
       );
