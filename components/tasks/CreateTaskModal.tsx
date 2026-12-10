@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { Task, TaskPriority, TaskStatus, TeamMember } from "@/lib/types";
-import { X, Plus, AlertCircle, Users, Check, Search } from "lucide-react";
+import { Drawer } from "@/components/ui/Drawer";
+import { Plus, AlertCircle, Users, Check, Search } from "lucide-react";
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -27,13 +28,9 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const toggleMember = (memberId: string) => {
     setSelectedMemberIds((prev) =>
-      prev.includes(memberId)
-        ? prev.filter((id) => id !== memberId)
-        : [...prev, memberId]
+      prev.includes(memberId) ? prev.filter((id) => id !== memberId) : [...prev, memberId]
     );
   };
 
@@ -47,9 +44,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     );
   });
 
-  const selectedMembers = teamMembers.filter((m) =>
-    selectedMemberIds.includes(m.id)
-  );
+  const selectedMembers = teamMembers.filter((m) => selectedMemberIds.includes(m.id));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +65,6 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         assigned_to_ids: selectedMemberIds,
         due_date: dueDate ? dueDate : null,
       });
-      // reset form
       setTitle("");
       setDescription("");
       setPriority("medium");
@@ -87,210 +81,200 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm transition-all duration-300">
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-lg border border-pastel-lavender-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg transition-all duration-300">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-carbon-800">
-          <div>
-            <h3 className="text-base font-semibold text-slate-800 dark:text-carbon-100">Create New Team Task</h3>
-            <p className="text-xs text-slate-400 dark:text-carbon-500">Assign work items to one or multiple NexusForge team members</p>
-          </div>
+    <Drawer
+      open={isOpen}
+      onClose={onClose}
+      title="New Deliverable"
+      subtitle="Assign work to one or multiple NexusForge members."
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={onClose} className="nf-btn-secondary">
+            Cancel
+          </button>
           <button
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 text-slate-500 dark:text-carbon-400 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300"
+            type="submit"
+            form="create-task-form"
+            disabled={loading}
+            className="nf-btn-primary"
           >
-            <X className="h-4 w-4" />
+            {loading ? (
+              <span>Saving…</span>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5" />
+                <span>Create Task</span>
+              </>
+            )}
           </button>
         </div>
-
+      }
+    >
+      <form id="create-task-form" onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-xs text-rose-700 dark:text-rose-300">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-lg border border-pastel-rose-border bg-pastel-rose-bg p-3 text-xs text-pastel-rose-ink">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <div>
+          <label htmlFor="task-title" className="mb-1 block text-xs font-medium text-ink-2">
+            Title
+          </label>
+          <input
+            id="task-title"
+            type="text"
+            placeholder="e.g., Ship NexusForge case study landing flow"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            className="nf-input"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="task-desc" className="mb-1 block text-xs font-medium text-ink-2">
+            Description
+          </label>
+          <textarea
+            id="task-desc"
+            rows={3}
+            placeholder="Requirements, links, or delivery expectations…"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="nf-input resize-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-              Task Title <span className="text-rose-500">*</span>
+            <label htmlFor="task-priority" className="mb-1 block text-xs font-medium text-ink-2">
+              Priority
             </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Design 3D particle hero for agency landing page"
-              className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-            />
+            <select
+              id="task-priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as TaskPriority)}
+              className="nf-input"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-              Description
+            <label htmlFor="task-status" className="mb-1 block text-xs font-medium text-ink-2">
+              Initial column
             </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detailed specifications, deliverables, and guidelines..."
-              className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-            />
+            <select
+              id="task-status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as TaskStatus)}
+              className="nf-input"
+            >
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="task-due" className="mb-1 block text-xs font-medium text-ink-2">
+            Due date
+          </label>
+          <input
+            id="task-due"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="nf-input"
+          />
+        </div>
+
+        <div className="border-t border-hairline pt-4">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-ink-2">
+              <Users className="h-3.5 w-3.5" />
+              Assignees
+            </span>
+            <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+              {selectedMemberIds.length > 0 ? `${selectedMemberIds.length} selected` : "Optional"}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Priority
-              </label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-              >
-                <option value="low">Low (Mint)</option>
-                <option value="medium">Medium (Sky)</option>
-                <option value="high">High (Peach)</option>
-                <option value="urgent">Urgent (Coral)</option>
-              </select>
+          {selectedMembers.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-1.5">
+              {selectedMembers.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => toggleMember(m.id)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-pastel-lavender-border bg-pastel-lavender-bg px-2 py-0.5 text-[11px] font-medium text-pastel-lavender-ink"
+                >
+                  <span>{m.name}</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              ))}
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Initial Column
-              </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-              >
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="review">Review</option>
-                <option value="done">Done</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Due Date
-              </label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-              />
-            </div>
-          </div>
-
-          {/* Multi-Member Assignees Picker */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-carbon-300">
-                <Users className="h-3.5 w-3.5 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-                <span>Assignees</span>
-                <span className="rounded border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300">
-                  {selectedMemberIds.length === 0
-                    ? "Unassigned"
-                    : `${selectedMemberIds.length} selected`}
-                </span>
-              </label>
-              <div className="flex items-center gap-2 text-[11px]">
-                {teamMembers.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedMemberIds(
-                        selectedMemberIds.length === teamMembers.length
-                          ? []
-                          : teamMembers.map((m) => m.id)
-                      )
-                    }
-                    className="font-medium text-pastel-lavender-500 dark:text-pastel-lavender-300 hover:underline"
-                  >
-                    {selectedMemberIds.length === teamMembers.length
-                      ? "Clear all"
-                      : "Select all"}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Selected member chips */}
-            {selectedMembers.length > 0 && (
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {selectedMembers.map((member) => (
-                  <button
-                    key={member.id}
-                    type="button"
-                    onClick={() => toggleMember(member.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-carbon-200 transition-colors hover:border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/20"
-                    title="Click to unassign"
-                  >
-                    <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-pastel-lavender-200 dark:bg-pastel-lavender-500/30 text-[9px] font-bold text-pastel-lavender-600 dark:text-pastel-lavender-200">
-                      {member.avatar_initials}
-                    </span>
-                    <span>{member.name}</span>
-                    <X className="h-3 w-3 text-slate-400 dark:text-carbon-400" />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50/50 dark:bg-carbon-950/60 overflow-hidden">
-              {teamMembers.length > 4 && (
-                <div className="relative border-b border-slate-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900">
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
+          {teamMembers.length === 0 ? (
+            <p className="rounded-lg border border-hairline bg-surface p-3 text-xs text-ink-muted">
+              No team members loaded yet.
+            </p>
+          ) : (
+            <div className="rounded-lg border border-hairline bg-surface overflow-hidden">
+              {teamMembers.length > 5 && (
+                <div className="relative border-b border-hairline bg-surface-elevated">
+                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-muted" />
                   <input
                     type="text"
                     value={memberSearch}
                     onChange={(e) => setMemberSearch(e.target.value)}
-                    placeholder="Filter team members..."
-                    className="w-full bg-transparent pl-8 pr-3 py-2 text-base sm:text-xs text-slate-700 dark:text-carbon-200 placeholder-slate-400 dark:placeholder-carbon-500 focus:outline-none"
+                    placeholder="Filter team…"
+                    className="w-full bg-transparent py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none"
                   />
                 </div>
               )}
 
-              <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-carbon-800">
+              <div className="max-h-48 divide-y divide-hairline overflow-y-auto">
                 {filteredMembers.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-slate-400 dark:text-carbon-500">
-                    No matching team members
-                  </div>
+                  <p className="px-3 py-3 text-center text-[11px] text-ink-muted">
+                    No matching team member.
+                  </p>
                 ) : (
-                  filteredMembers.map((member) => {
-                    const isSelected = selectedMemberIds.includes(member.id);
+                  filteredMembers.map((m) => {
+                    const isSelected = selectedMemberIds.includes(m.id);
                     return (
                       <button
-                        key={member.id}
+                        key={m.id}
                         type="button"
-                        onClick={() => toggleMember(member.id)}
-                        className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors ${
+                        onClick={() => toggleMember(m.id)}
+                        className={`flex w-full items-center justify-between px-3 py-2 text-left transition-colors ${
                           isSelected
-                            ? "bg-pastel-lavender-50/90 dark:bg-pastel-lavender-500/15"
-                            : "hover:bg-white dark:hover:bg-carbon-800/80"
+                            ? "bg-pastel-lavender-bg text-ink"
+                            : "hover:bg-surface-elevated"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20 text-[10px] font-bold text-pastel-lavender-500 dark:text-pastel-lavender-300">
-                            {member.avatar_initials}
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-pastel-lavender-border bg-pastel-lavender-bg text-[10px] font-semibold text-pastel-lavender-ink">
+                            {m.avatar_initials}
                           </span>
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-800 dark:text-carbon-100 truncate">
-                              {member.name}
-                            </p>
-                            <p className="text-[10px] text-slate-400 dark:text-carbon-500 truncate">
-                              {member.role}
-                            </p>
+                            <p className="text-xs font-medium text-ink truncate">{m.name}</p>
+                            <p className="text-[11px] text-ink-muted truncate">{m.role}</p>
                           </div>
                         </div>
 
                         <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             isSelected
-                              ? "border-pastel-lavender-500 bg-pastel-lavender-500 text-white"
-                              : "border-slate-300 dark:border-carbon-600 bg-white dark:bg-carbon-900"
+                              ? "border-pastel-lavender-ink bg-pastel-lavender-ink text-white dark:text-canvas"
+                              : "border-hairline-strong bg-surface-elevated"
                           }`}
                         >
                           {isSelected && <Check className="h-3 w-3" />}
@@ -301,29 +285,9 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                 )}
               </div>
             </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-carbon-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-4 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 dark:hover:bg-carbon-700"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center gap-1.5 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-soft-md disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{loading ? "Creating..." : "Create Task"}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+        </div>
+      </form>
+    </Drawer>
   );
 };
-

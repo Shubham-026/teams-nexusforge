@@ -11,11 +11,10 @@ export const VideoLoader: React.FC = () => {
     setIsFading(true);
     setTimeout(() => {
       setIsVisible(false);
-    }, 700);
+    }, 500);
   };
 
   useEffect(() => {
-    // Lock body scroll while loader is visible
     if (isVisible) {
       document.body.style.overflow = "hidden";
     } else {
@@ -37,7 +36,6 @@ export const VideoLoader: React.FC = () => {
       }
     }
 
-    // Safety timeout in case video fails or gets stuck
     const safetyTimeout = setTimeout(() => {
       handleFinish();
     }, 10000);
@@ -49,13 +47,14 @@ export const VideoLoader: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex h-[100dvh] w-full items-center justify-center bg-black transition-opacity duration-700 ease-out ${
+      className={`fixed inset-0 z-[99999] flex h-[100dvh] w-full items-center justify-center bg-black transition-opacity duration-500 ease-out ${
         isFading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
       <video
         ref={videoRef}
         src="/loading.mp4"
+        poster="/logo.jpeg"
         autoPlay
         muted
         playsInline
@@ -65,15 +64,13 @@ export const VideoLoader: React.FC = () => {
         className="h-full w-full object-cover"
       />
 
-      {/* Skip button in soft square aesthetic */}
       <button
         type="button"
         onClick={handleFinish}
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 rounded-md border border-white/20 bg-black/40 px-3.5 py-1.5 text-xs font-medium text-white/80 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white/40 hover:bg-black/70 hover:text-white active:scale-95"
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 min-h-[36px] rounded-lg border border-white/25 bg-black/75 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-white/50 hover:bg-black"
       >
         Skip
       </button>
     </div>
   );
 };
-

@@ -1,82 +1,183 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: warm-alabaster-pastel · modes: light+dark · scope: app · v2.0.0 */
+@import "./tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --foreground-rgb: 30, 41, 59;
-  --background-start-rgb: 250, 249, 253;
-  --background-end-rgb: 248, 250, 252;
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 4.5rem;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-muted);
+  }
 }
 
-html.dark {
-  color-scheme: dark;
-  --foreground-rgb: 244, 244, 245;
-  --background-start-rgb: 8, 8, 10;
-  --background-end-rgb: 17, 17, 20;
+@layer components {
+  /* Architectural borderless surfaces & hairline rules */
+  .nf-card {
+    @apply rounded-xl border border-hairline bg-surface-elevated transition-colors;
+    transition-duration: var(--dur-short);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .nf-card-subtle {
+    @apply rounded-xl border border-hairline bg-surface transition-colors;
+    transition-duration: var(--dur-short);
+  }
+
+  .nf-row {
+    @apply transition-colors hover:bg-surface;
+    transition-duration: var(--dur-micro);
+  }
+
+  /* Hairline table wrapper (no outer card box, horizontal rules only) */
+  .nf-table {
+    @apply w-full border-collapse text-left text-xs;
+  }
+
+  .nf-table thead th {
+    @apply border-b border-hairline py-2.5 pr-4 text-[12px] font-medium text-ink-muted whitespace-nowrap;
+  }
+
+  .nf-table tbody tr {
+    @apply border-b border-hairline transition-colors hover:bg-surface;
+    transition-duration: var(--dur-micro);
+  }
+
+  .nf-table tbody td {
+    @apply py-3 pr-4 align-middle text-ink;
+  }
+
+  /* Controls & Inputs */
+  .nf-input {
+    @apply w-full rounded-lg border border-hairline bg-surface-elevated px-3 py-2 text-base sm:text-xs text-ink placeholder:text-ink-muted transition-colors focus:border-[var(--focus-ring)] focus:outline-none;
+    transition-duration: var(--dur-micro);
+  }
+
+  .nf-btn {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+    transition-duration: var(--dur-micro);
+  }
+
+  .nf-btn-primary {
+    @apply nf-btn border-transparent;
+    background-color: var(--btn-lavender-bg);
+    color: var(--btn-lavender-ink);
+  }
+  .nf-btn-primary:hover {
+    background-color: var(--btn-lavender-hover);
+  }
+
+  .nf-btn-mint {
+    @apply nf-btn border-transparent;
+    background-color: var(--btn-mint-bg);
+    color: var(--btn-mint-ink);
+  }
+  .nf-btn-mint:hover {
+    background-color: var(--btn-mint-hover);
+  }
+
+  .nf-btn-sky {
+    @apply nf-btn border-transparent;
+    background-color: var(--btn-sky-bg);
+    color: var(--btn-sky-ink);
+  }
+  .nf-btn-sky:hover {
+    background-color: var(--btn-sky-hover);
+  }
+
+  .nf-btn-peach {
+    @apply nf-btn border-transparent;
+    background-color: var(--btn-peach-bg);
+    color: var(--btn-peach-ink);
+  }
+  .nf-btn-peach:hover {
+    background-color: var(--btn-peach-hover);
+  }
+
+  .nf-btn-secondary {
+    @apply nf-btn border-hairline bg-surface-elevated text-ink-2 hover:border-hairline-strong hover:bg-surface hover:text-ink;
+  }
+
+  .nf-btn-ghost {
+    @apply nf-btn border-transparent bg-transparent text-ink-2 hover:bg-surface hover:text-ink;
+  }
+
+  .nf-btn-danger {
+    @apply nf-btn border-transparent;
+    background-color: var(--btn-danger-bg);
+    color: var(--btn-danger-ink);
+  }
+  .nf-btn-danger:hover {
+    background-color: var(--btn-danger-hover);
+  }
+
+  .nf-badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight;
+  }
+
+  /* Slide-over Architectural Drawer */
+  .nf-drawer-backdrop {
+    @apply fixed inset-0 z-50 flex justify-end;
+    background-color: var(--backdrop);
+  }
+
+  .nf-drawer {
+    @apply relative flex h-[100dvh] w-full max-w-lg flex-col border-l border-hairline bg-surface-elevated text-ink overflow-hidden;
+    box-shadow: var(--shadow-drawer);
+  }
+
+  .nf-modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4;
+    background-color: var(--backdrop);
+  }
+
+  .nf-modal {
+    @apply w-full max-h-[90dvh] overflow-y-auto rounded-xl border border-hairline bg-surface-elevated p-5 sm:p-6;
+  }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background-color: #FAF9FD;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-html.dark body {
-  background-color: #08080A;
-  color: #f4f4f5;
-}
-
-/* Custom scrollbar matching pastel aesthetic */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-html.dark ::-webkit-scrollbar-track {
-  background: #111114;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: #2A2A30;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #404048;
-}
-
-::selection {
-  background-color: #E5DEFC;
-  color: #1e293b;
-}
-
-html.dark ::selection {
-  background-color: rgba(134, 108, 230, 0.35);
-  color: #f8fafc;
-}
-
-/* Hide scrollbars on mobile horizontal pill navigation bars */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

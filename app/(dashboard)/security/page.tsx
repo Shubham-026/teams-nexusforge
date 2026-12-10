@@ -1,4 +1,4 @@
-import { AdminSecuritySettings } from "@/components/security/AdminSecuritySettings";
+import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export const metadata = {
@@ -12,7 +12,7 @@ export default function SecurityPage() {
       allowedRoles={["admin"]}
       moduleName="Admin Security Vault (Admin / CTO Only)"
     >
-      <AdminSecuritySettings />
+      <SettingsWorkspace initialTab="security" />
     </RoleGuard>
   );
 }

@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { ContentItem, ContentType, ContentStatus } from "@/lib/types";
-import { X, Check, AlertCircle } from "lucide-react";
+import { Drawer } from "@/components/ui/Drawer";
+import { Check, AlertCircle } from "lucide-react";
 
 interface ContentModalProps {
   isOpen: boolean;
@@ -40,14 +41,13 @@ export const ContentModal: React.FC<ContentModalProps> = ({
       setStatus("draft");
       setSummary("");
     }
+    setActiveTab("edit");
+    setError(null);
   }, [initialData, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!initialData) {
-      // auto-generate slug
       const generatedSlug = val
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
@@ -82,164 +82,167 @@ export const ContentModal: React.FC<ContentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm transition-all duration-300">
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-lg border border-pastel-mint-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg transition-all duration-300">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-carbon-800">
-          <div>
-            <h3 className="text-base font-semibold text-slate-800 dark:text-carbon-100">
-              {initialData ? "Edit Website Content" : "Create New Content"}
-            </h3>
-            <p className="text-xs text-slate-400 dark:text-carbon-500">
-              Publish and manage digital assets for nexusforgeagency.in
-            </p>
-          </div>
+    <Drawer
+      open={isOpen}
+      onClose={onClose}
+      title={initialData ? "Edit Website Content" : "New Website Content"}
+      subtitle="Admin/CTO content pipeline for nexusforgeagency.in"
+      widthClass="max-w-xl"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={onClose} className="nf-btn-secondary">
+            Cancel
+          </button>
           <button
-            onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 text-slate-500 dark:text-carbon-400 transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/20 hover:text-pastel-peach-500 dark:hover:text-pastel-peach-300"
+            type="submit"
+            form="cms-content-form"
+            disabled={loading}
+            className="nf-btn-primary"
           >
-            <X className="h-4 w-4" />
+            {loading ? (
+              <span>Saving…</span>
+            ) : (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                <span>{initialData ? "Save changes" : "Publish entry"}</span>
+              </>
+            )}
           </button>
         </div>
+      }
+    >
+      <div className="mb-4 inline-flex rounded-lg border border-hairline bg-surface p-0.5 text-xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab("edit")}
+          className={`rounded-md px-3 py-1 font-medium transition-colors ${
+            activeTab === "edit" ? "bg-surface-elevated text-ink" : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          Write
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("preview")}
+          className={`rounded-md px-3 py-1 font-medium transition-colors ${
+            activeTab === "preview"
+              ? "bg-surface-elevated text-ink"
+              : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          Preview
+        </button>
+      </div>
 
+      <form id="cms-content-form" onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-xs text-rose-700 dark:text-rose-300">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-lg border border-pastel-rose-border bg-pastel-rose-bg p-3 text-xs text-pastel-rose-ink">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-              Title <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="e.g. Next-Gen Web Design Systems for Enterprise"
-              className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-              URL Slug <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder="e.g. web-design-systems-enterprise"
-              className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm font-mono text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {activeTab === "edit" ? (
+          <>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Content Category
+              <label htmlFor="cms-title" className="mb-1 block text-xs font-medium text-ink-2">
+                Title
               </label>
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value as ContentType)}
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-              >
-                <option value="blog">Agency Blog Post</option>
-                <option value="portfolio">Portfolio Showcase</option>
-                <option value="case_study">Client Case Study</option>
-                <option value="landing_copy">Landing Page Copy</option>
-              </select>
+              <input
+                id="cms-title"
+                type="text"
+                placeholder="e.g., Designing Modern Operations Portals"
+                value={title}
+                onChange={(e) => handleTitleChange(e.target.value)}
+                required
+                className="nf-input"
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Publishing Status
+              <label htmlFor="cms-slug" className="mb-1 block text-xs font-medium text-ink-2">
+                URL Slug
               </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ContentStatus)}
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-              >
-                <option value="draft">Draft (Private)</option>
-                <option value="in_review">In Editorial Review</option>
-                <option value="published">Published (Live)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-carbon-300">
-                Summary / Excerpt
-              </label>
-              <div className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("edit")}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-300 ${
-                    activeTab === "edit"
-                      ? "bg-white dark:bg-carbon-700 text-slate-800 dark:text-carbon-100 shadow-soft-sm"
-                      : "text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-100"
-                  }`}
-                >
-                  Write
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("preview")}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-300 ${
-                    activeTab === "preview"
-                      ? "bg-white dark:bg-carbon-700 text-slate-800 dark:text-carbon-100 shadow-soft-sm"
-                      : "text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-100"
-                  }`}
-                >
-                  Preview
-                </button>
+              <div className="flex items-center overflow-hidden rounded-lg border border-hairline bg-surface-elevated focus-within:border-[var(--focus-ring)]">
+                <span className="border-r border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink-muted">
+                  /
+                </span>
+                <input
+                  id="cms-slug"
+                  type="text"
+                  placeholder="designing-operations-portals"
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  required
+                  className="w-full bg-transparent px-3 py-2 font-mono text-xs text-ink focus:outline-none"
+                />
               </div>
             </div>
 
-            {activeTab === "edit" ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="cms-type" className="mb-1 block text-xs font-medium text-ink-2">
+                  Type
+                </label>
+                <select
+                  id="cms-type"
+                  value={type}
+                  onChange={(e) => setType(e.target.value as ContentType)}
+                  className="nf-input"
+                >
+                  <option value="blog">Blog Post</option>
+                  <option value="portfolio">Portfolio</option>
+                  <option value="case_study">Case Study</option>
+                  <option value="landing_copy">Landing Copy</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="cms-status" className="mb-1 block text-xs font-medium text-ink-2">
+                  Status
+                </label>
+                <select
+                  id="cms-status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ContentStatus)}
+                  className="nf-input"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="in_review">In Review</option>
+                  <option value="published">Published</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="cms-summary" className="mb-1 block text-xs font-medium text-ink-2">
+                Summary &amp; Markdown Body
+              </label>
               <textarea
-                rows={3}
+                id="cms-summary"
+                rows={8}
+                placeholder="Write article excerpt or content body…"
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Brief overview or teaser copy for the website..."
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-mint-400 focus:outline-none focus:ring-2 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
+                className="nf-input resize-y font-mono text-xs"
               />
-            ) : (
-              <div className="min-h-[86px] rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 p-3 text-xs leading-relaxed text-slate-700 dark:text-carbon-300">
-                {summary ? (
-                  <p>{summary}</p>
-                ) : (
-                  <span className="italic text-slate-400 dark:text-carbon-500">No excerpt provided yet.</span>
-                )}
-              </div>
-            )}
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-hairline bg-surface p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs text-ink-muted">
+              <span className="nf-badge border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink capitalize">
+                {type.replace("_", " ")}
+              </span>
+              <span className="font-mono">/{slug || "untitled"}</span>
+            </div>
+            <h3 className="text-lg font-semibold text-ink">{title || "Untitled entry"}</h3>
+            <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink-2">
+              {summary || "No content body provided yet."}
+            </p>
           </div>
-
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-carbon-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-4 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 dark:hover:bg-carbon-700"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center gap-1.5 rounded-md border border-pastel-mint-300 dark:border-pastel-mint-400/50 bg-pastel-mint-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-mint-400 hover:shadow-soft-md disabled:opacity-50"
-            >
-              <Check className="h-4 w-4" />
-              <span>{loading ? "Saving..." : initialData ? "Save Changes" : "Create Item"}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        )}
+      </form>
+    </Drawer>
   );
 };
-

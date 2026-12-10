@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { Header } from "@/components/layout/Header";
+import React from "react";
+import { TopNavShell } from "@/components/layout/TopNavShell";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 
 export default function DashboardLayout({
@@ -10,29 +9,14 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
-
   return (
     <AuthGuard>
-      <div className="flex min-h-[100dvh] w-full flex-col md:flex-row md:h-[100dvh] md:overflow-hidden bg-[#FAF9FD] dark:bg-carbon-950 text-slate-800 dark:text-carbon-100 antialiased transition-colors duration-200">
-        {/* Desktop-only Sidebar (Hidden on mobile; mobile uses top navigation bar) */}
-        <Sidebar
-          collapsed={collapsed}
-          onToggle={() => setCollapsed(!collapsed)}
-        />
-
-        {/* Main Content Area */}
-        <div className="flex flex-1 flex-col min-w-0 md:h-[100dvh] md:overflow-hidden">
-          {/* Top Header & Mobile Top Nav */}
-          <Header />
-
-          {/* Page Body */}
-          <main className="flex-1 p-3.5 sm:p-6 md:p-8 md:overflow-y-auto overflow-x-hidden">
-            <div className="mx-auto max-w-7xl">{children}</div>
-          </main>
-        </div>
+      <div className="min-h-[100dvh] w-full bg-canvas text-ink antialiased overflow-x-clip">
+        <TopNavShell />
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          {children}
+        </main>
       </div>
     </AuthGuard>
   );
 }
-

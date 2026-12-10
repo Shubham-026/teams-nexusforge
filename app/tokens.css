@@ -1,0 +1,147 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: warm-alabaster-pastel · modes: light+dark · scope: app · v2.0.0 */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light: Warm Alabaster Pastel */
+  --bg: #FAF8F5;
+  --surface: #F3EFE9;
+  --surface-2: #EAE4DA;
+  --surface-elevated: #FFFFFF;
+
+  --border: #E5DFD5;
+  --border-strong: #CFC7BA;
+
+  --ink: #17161B;
+  --ink-2: #4A4754;
+  --ink-muted: #686473;
+
+  --focus-ring: #624CC2;
+  --selection-bg: rgba(98, 76, 194, 0.16);
+  --selection-ink: #17161B;
+
+  /* Semantic Pastel Accents (WCAG AA compliant ink on tint) */
+  --tone-lavender-bg: #EFEBFB;
+  --tone-lavender-border: #D9CEF7;
+  --tone-lavender-ink: #533DB0;
+
+  --tone-mint-bg: #E5F3ED;
+  --tone-mint-border: #BDE2D1;
+  --tone-mint-ink: #1B6851;
+
+  --tone-sky-bg: #E7F0FA;
+  --tone-sky-border: #C3D9F4;
+  --tone-sky-ink: #22568E;
+
+  --tone-peach-bg: #FAEDE7;
+  --tone-peach-border: #F1CDC0;
+  --tone-peach-ink: #9A462A;
+
+  --tone-rose-bg: #FCEBF0;
+  --tone-rose-border: #F4C4D2;
+  --tone-rose-ink: #A32845;
+
+  --tone-amber-bg: #FBF2DF;
+  --tone-amber-border: #EFD9A7;
+  --tone-amber-ink: #8A5007;
+
+  /* Primary solid buttons */
+  --btn-lavender-bg: #5B45BB;
+  --btn-lavender-hover: #4E39A6;
+  --btn-lavender-ink: #FAF8F5;
+
+  --btn-mint-bg: #1D6E55;
+  --btn-mint-hover: #175A46;
+  --btn-mint-ink: #FAF8F5;
+
+  --btn-sky-bg: #245B96;
+  --btn-sky-hover: #1D4B7D;
+  --btn-sky-ink: #FAF8F5;
+
+  --btn-peach-bg: #A34A2C;
+  --btn-peach-hover: #8B3D23;
+  --btn-peach-ink: #FAF8F5;
+
+  --btn-danger-bg: #B42947;
+  --btn-danger-hover: #98203A;
+  --btn-danger-ink: #FAF8F5;
+
+  --backdrop: rgba(23, 22, 27, 0.32);
+  --shadow-drawer: -12px 0 32px -12px rgba(23, 22, 27, 0.14);
+  --shadow-sheet: 0 1px 2px rgba(23, 22, 27, 0.04);
+
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --dur-long: 260ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dark: Obsidian Charcoal */
+  --bg: #0E1014;
+  --surface: #15181F;
+  --surface-2: #1C2029;
+  --surface-elevated: #1B1F28;
+
+  --border: #252A36;
+  --border-strong: #363D4E;
+
+  --ink: #F2F1EE;
+  --ink-2: #B4B7C2;
+  --ink-muted: #8C909F;
+
+  --focus-ring: #B6A4FA;
+  --selection-bg: rgba(182, 164, 250, 0.26);
+  --selection-ink: #F2F1EE;
+
+  --tone-lavender-bg: rgba(182, 164, 250, 0.12);
+  --tone-lavender-border: rgba(182, 164, 250, 0.26);
+  --tone-lavender-ink: #CBC0FC;
+
+  --tone-mint-bg: rgba(102, 204, 165, 0.12);
+  --tone-mint-border: rgba(102, 204, 165, 0.26);
+  --tone-mint-ink: #8EE0C0;
+
+  --tone-sky-bg: rgba(120, 174, 232, 0.12);
+  --tone-sky-border: rgba(120, 174, 232, 0.26);
+  --tone-sky-ink: #A2CBF5;
+
+  --tone-peach-bg: rgba(232, 152, 122, 0.12);
+  --tone-peach-border: rgba(232, 152, 122, 0.26);
+  --tone-peach-ink: #F4BFA9;
+
+  --tone-rose-bg: rgba(244, 108, 134, 0.12);
+  --tone-rose-border: rgba(244, 108, 134, 0.28);
+  --tone-rose-ink: #FCA8B8;
+
+  --tone-amber-bg: rgba(242, 182, 72, 0.12);
+  --tone-amber-border: rgba(242, 182, 72, 0.28);
+  --tone-amber-ink: #F8D488;
+
+  --btn-lavender-bg: #B6A4FA;
+  --btn-lavender-hover: #C8BBFC;
+  --btn-lavender-ink: #0E1014;
+
+  --btn-mint-bg: #7ED6B4;
+  --btn-mint-hover: #9BE2C6;
+  --btn-mint-ink: #0E1014;
+
+  --btn-sky-bg: #8CBDF0;
+  --btn-sky-hover: #A8CEF5;
+  --btn-sky-ink: #0E1014;
+
+  --btn-peach-bg: #EFA88E;
+  --btn-peach-hover: #F5BEA9;
+  --btn-peach-ink: #0E1014;
+
+  --btn-danger-bg: #E25B76;
+  --btn-danger-hover: #EC768D;
+  --btn-danger-ink: #0E1014;
+
+  --backdrop: rgba(8, 10, 13, 0.62);
+  --shadow-drawer: none;
+  --shadow-sheet: none;
+}

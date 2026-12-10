@@ -855,3 +855,99 @@ export function buildGoogleMapsLeadsCsv(mapLeads: GoogleMapsLead[]): string {
 
   return "\uFEFF" + [headers.map(escape).join(","), ...rows].join("\r\n");
 }
+
+export type OutreachJsonSource = "excel_csv_bulk" | "maps_radius" | "outreach_log";
+
+export interface OutreachJsonClientEntry {
+  id: string;
+  businessName: string;
+  phoneNumber: string;
+  phoneFormatted: string | null;
+  recommendedService: OutreachService;
+  detectedGap: string;
+  tone: OutreachTone;
+  status: OutreachLead["status"];
+  statusReason: string | null;
+  message: string;
+  whatsappLink: string | null;
+  crmLeadId: string | null;
+  createdAt: string;
+}
+
+export interface OutreachJsonExportPayload {
+  generatedAt: string;
+  source: OutreachJsonSource;
+  totalProcessed: number;
+  readyToSendCount: number;
+  skippedCount: number;
+  errorCount: number;
+  clients: OutreachJsonClientEntry[];
+}
+
+/**
+ * Builds the structured JSON export payload containing built-in WhatsApp links
+ * (`https://wa.me/91<10-digit>?text=<encoded-message>`) for every generated client.
+ */
+export function buildOutreachJsonPayload(
+  leads: OutreachLead[],
+  source: OutreachJsonSource = "excel_csv_bulk"
+): OutreachJsonExportPayload {
+  let readyToSendCount = 0;
+  let skippedCount = 0;
+  let errorCount = 0;
+
+  const clients: OutreachJsonClientEntry[] = leads.map((lead) => {
+    const cleanPhone = sanitizeIndianPhone(lead.phoneNumber);
+    const isIssue = lead.status === "Skipped" || lead.status === "Error";
+    const whatsappLink = isIssue
+      ? null
+      : buildWhatsAppUrl(cleanPhone, lead.message || "");
+
+    if (lead.status === "Skipped") skippedCount += 1;
+    else if (lead.status === "Error") errorCount += 1;
+    else if (whatsappLink) readyToSendCount += 1;
+
+    return {
+      id: lead.id,
+      businessName: lead.businessName,
+      phoneNumber: cleanPhone,
+      phoneFormatted: isValidTenDigitPhone(cleanPhone) ? `+91 ${cleanPhone}` : null,
+      recommendedService: lead.recommendedService,
+      detectedGap: lead.detectedGap,
+      tone: lead.tone,
+      status: lead.status,
+      statusReason: lead.statusReason ?? null,
+      message: lead.message || "",
+      whatsappLink,
+      crmLeadId: lead.crmLeadId ?? null,
+      createdAt: lead.createdAt,
+    };
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    source,
+    totalProcessed: leads.length,
+    readyToSendCount,
+    skippedCount,
+    errorCount,
+    clients,
+  };
+}
+
+/** Triggers a clean browser download for CSV or JSON text content. */
+export function downloadTextFile(
+  content: string,
+  filename: string,
+  mimeType: string
+): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

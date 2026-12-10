@@ -1,46 +1,66 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { CRMLead, LeadStatus, TeamMember } from "@/lib/types";
-import { getCRMLeads, createCRMLead, updateCRMLeadStatus, deleteCRMLead, getTeamMembers } from "@/lib/supabase";
+import {
+  getCRMLeads,
+  createCRMLead,
+  updateCRMLeadStatus,
+  deleteCRMLead,
+  getTeamMembers,
+} from "@/lib/supabase";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
+import { Drawer } from "@/components/ui/Drawer";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   Briefcase,
   Plus,
   Mail,
   Phone,
-  IndianRupee,
-  Building,
-  User as UserIcon,
-  X,
   Trash2,
-  ArrowRight,
-  TrendingUp,
-  Target,
-  CheckCircle,
-  MessageSquare,
+  Kanban,
+  List,
 } from "lucide-react";
 
-const PIPELINE_COLUMNS: { id: LeadStatus; title: string; color: string; badgeBg: string }[] = [
-  { id: "new", title: "New Inquiries", color: "border-pastel-lavender-300", badgeBg: "bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-600 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-400/30" },
-  { id: "contacted", title: "Outreach & Discovery", color: "border-pastel-sky-300", badgeBg: "bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-pastel-sky-600 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30" },
-  { id: "proposal_sent", title: "Proposal Sent", color: "border-pastel-peach-300", badgeBg: "bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-600 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30" },
-  { id: "negotiation", title: "Negotiation", color: "border-amber-300", badgeBg: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30" },
-  { id: "won", title: "Closed Won", color: "border-pastel-mint-300", badgeBg: "bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-600 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30" },
+const PIPELINE_COLUMNS: { id: LeadStatus; title: string; badgeStyle: string }[] = [
+  {
+    id: "new",
+    title: "New Inquiries",
+    badgeStyle: "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink",
+  },
+  {
+    id: "contacted",
+    title: "Discovery",
+    badgeStyle: "border-pastel-sky-border bg-pastel-sky-bg text-pastel-sky-ink",
+  },
+  {
+    id: "proposal_sent",
+    title: "Proposal Sent",
+    badgeStyle: "border-pastel-peach-border bg-pastel-peach-bg text-pastel-peach-ink",
+  },
+  {
+    id: "negotiation",
+    title: "Negotiation",
+    badgeStyle: "border-pastel-amber-border bg-pastel-amber-bg text-pastel-amber-ink",
+  },
+  {
+    id: "won",
+    title: "Closed Won",
+    badgeStyle: "border-pastel-mint-border bg-pastel-mint-bg text-pastel-mint-ink",
+  },
 ];
 
 export const CRMBoard: React.FC = () => {
-  const { role } = useAuth();
+  useAuth();
   const { success, error: toastError, info } = useToast();
   const [leads, setLeads] = useState<CRMLead[]>([]);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<"board" | "table">("board");
   const [mobileStage, setMobileStage] = useState<"all" | LeadStatus>("all");
 
-  // New Lead Modal
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [contactPerson, setContactPerson] = useState("");
@@ -53,10 +73,7 @@ export const CRMBoard: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [leadsData, membersData] = await Promise.all([
-        getCRMLeads(),
-        getTeamMembers(),
-      ]);
+      const [leadsData, membersData] = await Promise.all([getCRMLeads(), getTeamMembers()]);
       setLeads(leadsData);
       setMembers(membersData);
     } catch (err: any) {
@@ -85,8 +102,8 @@ export const CRMBoard: React.FC = () => {
         notes: notes || null,
       });
 
-      success("New Lead Added", "Opportunity created in sales pipeline.");
-      setIsModalOpen(false);
+      success("New lead added", "Opportunity created in sales pipeline.");
+      setIsDrawerOpen(false);
       setCompanyName("");
       setContactPerson("");
       setEmail("");
@@ -107,9 +124,9 @@ export const CRMBoard: React.FC = () => {
       setLeads((prev) =>
         prev.map((l) => (l.id === leadId ? { ...l, status: nextStatus } : l))
       );
-      success("Stage Updated", `Lead moved to ${nextStatus.replace("_", " ")}`);
+      success("Stage updated", `Moved to ${nextStatus.replace("_", " ")}`);
     } catch (err: any) {
-      toastError("Stage Update Failed", err?.message);
+      toastError("Stage update failed", err?.message);
     }
   };
 
@@ -117,402 +134,439 @@ export const CRMBoard: React.FC = () => {
     try {
       await deleteCRMLead(leadId);
       setLeads((prev) => prev.filter((l) => l.id !== leadId));
-      info("Lead Removed", "Opportunity deleted from CRM.");
+      info("Lead removed", "Opportunity deleted from CRM.");
     } catch (err: any) {
-      toastError("Delete Failed", err?.message);
+      toastError("Delete failed", err?.message);
     }
   };
 
-  // Pipeline metrics
   const totalPipelineValue = leads.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
   const wonDeals = leads.filter((l) => l.status === "won");
   const wonValue = wonDeals.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-carbon-100">
-              Sales CRM & Lead Pipeline
-            </h1>
-            <span className="rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 px-2 py-0.5 text-xs font-semibold text-pastel-sky-600 dark:text-pastel-sky-300">
-              Sales / Executive Access
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
-            Client acquisition tracking, project proposals, and revenue pipeline for NexusForge Agency.
+          <h2 className="text-lg font-semibold tracking-tight text-ink">
+            Sales Pipeline
+          </h2>
+          <p className="text-xs text-ink-2">
+            Track opportunities from discovery through closed revenue.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <Link
-            href="/outreach"
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-3.5 py-2.5 text-xs font-semibold text-pastel-mint-600 dark:text-pastel-mint-300 shadow-soft-sm transition-all duration-300 hover:bg-pastel-mint-100 dark:hover:bg-pastel-mint-500/25 active:scale-95"
-          >
-            <MessageSquare className="h-4 w-4" />
-            <span>AI Outreach Engine</span>
-          </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-hairline bg-surface p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("board")}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
+                viewMode === "board"
+                  ? "bg-surface-elevated text-ink"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <Kanban className="h-3.5 w-3.5" />
+              <span>Stages</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
+                viewMode === "table"
+                  ? "bg-surface-elevated text-ink"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              <span>Ledger</span>
+            </button>
+          </div>
 
           <button
-            onClick={() => setIsModalOpen(true)}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-sky-300 dark:border-pastel-sky-400/50 bg-pastel-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-sky-400 hover:shadow-md active:scale-95"
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            className="nf-btn-sky"
           >
-            <Plus className="h-4 w-4" />
-            <span>Add Prospective Client</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>New lead</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
-            <span>Total Pipeline Value</span>
-            <TrendingUp className="h-4 w-4 text-pastel-sky-500 dark:text-pastel-sky-300" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
+      {/* Telemetry Strip */}
+      <div className="grid grid-cols-3 border-y border-hairline divide-x divide-hairline">
+        <div className="py-3.5 pr-4">
+          <p className="text-xs text-ink-muted">Pipeline Value</p>
+          <p className="mt-0.5 font-mono text-lg sm:text-xl font-semibold tabular-nums text-ink">
             ₹{totalPipelineValue.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-carbon-400 font-medium">
-            Across {leads.length} active opportunities
+        </div>
+        <div className="py-3.5 px-4 sm:px-5">
+          <p className="text-xs text-ink-muted">Active Deals</p>
+          <p className="mt-0.5 font-mono text-lg sm:text-xl font-semibold tabular-nums text-pastel-sky-ink">
+            {leads.length}
           </p>
         </div>
-
-        <div className="rounded-lg border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
-            <span>Closed Won Revenue</span>
-            <CheckCircle className="h-4 w-4 text-pastel-mint-500 dark:text-pastel-mint-300" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
+        <div className="py-3.5 pl-4 sm:pl-5">
+          <p className="text-xs text-ink-muted">Closed Revenue</p>
+          <p className="mt-0.5 font-mono text-lg sm:text-xl font-semibold tabular-nums text-pastel-mint-ink">
             ₹{wonValue.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-pastel-mint-600 dark:text-pastel-mint-300 font-medium">
-            {wonDeals.length} contracts signed
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/70 dark:bg-carbon-900 p-4 shadow-soft-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-carbon-300">
-            <span>Active Prospects</span>
-            <Target className="h-4 w-4 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-carbon-100">
-            {leads.filter((l) => l.status !== "won" && l.status !== "lost").length}
-          </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-carbon-400 font-medium">
-            Currently in negotiation / outreach
-          </p>
         </div>
       </div>
 
-      {/* Mobile Stage Switcher Pills */}
-      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <button
-          type="button"
-          onClick={() => setMobileStage("all")}
-          className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
-            mobileStage === "all"
-              ? "border-pastel-sky-400 bg-pastel-sky-50 dark:bg-pastel-sky-500/20 text-pastel-sky-600 dark:text-pastel-sky-200 shadow-soft-sm"
-              : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
-          }`}
-        >
-          All Stages ({leads.length})
-        </button>
-        {PIPELINE_COLUMNS.map((col) => {
-          const count = leads.filter((l) => l.status === col.id).length;
-          return (
+      {loading ? (
+        <div className="space-y-3 animate-pulse">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-12 w-full rounded bg-surface-subtle" />
+          ))}
+        </div>
+      ) : leads.length === 0 ? (
+        <EmptyState
+          icon={Briefcase}
+          title="No deals in pipeline"
+          description="Add a prospective client or push leads directly from Outreach."
+          actionLabel="New lead"
+          onAction={() => setIsDrawerOpen(true)}
+          accent="sky"
+        />
+      ) : viewMode === "table" ? (
+        <div className="overflow-x-auto">
+          <table className="nf-table">
+            <thead>
+              <tr>
+                <th>Company &amp; Contact</th>
+                <th>Contact Details</th>
+                <th>Value</th>
+                <th>Stage</th>
+                <th className="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {leads.map((lead) => (
+                <tr key={lead.id}>
+                  <td>
+                    <p className="font-medium text-ink">{lead.company_name}</p>
+                    <p className="text-[11px] text-ink-muted">{lead.contact_person}</p>
+                  </td>
+                  <td className="text-xs text-ink-2">
+                    <div className="space-y-0.5">
+                      <a href={`mailto:${lead.email}`} className="block hover:text-ink">
+                        {lead.email}
+                      </a>
+                      {lead.phone && (
+                        <span className="font-mono text-[11px] text-ink-muted">
+                          {lead.phone}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="font-mono text-xs font-medium text-ink tabular-nums">
+                    ₹{(Number(lead.value) || 0).toLocaleString()}
+                  </td>
+                  <td>
+                    <select
+                      aria-label={`Stage for ${lead.company_name}`}
+                      value={lead.status}
+                      onChange={(e) => handleMoveStatus(lead.id, e.target.value as LeadStatus)}
+                      className="rounded-md border border-hairline bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink focus:border-[var(--focus-ring)] focus:outline-none"
+                    >
+                      {PIPELINE_COLUMNS.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                      <option value="lost">Lost</option>
+                    </select>
+                  </td>
+                  <td className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLead(lead.id)}
+                      aria-label={`Delete ${lead.company_name}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-pastel-rose-bg hover:text-pastel-rose-ink"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:hidden">
             <button
               type="button"
-              key={col.id}
-              onClick={() => setMobileStage(col.id)}
-              className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
-                mobileStage === col.id
-                  ? "border-pastel-sky-400 bg-pastel-sky-50 dark:bg-pastel-sky-500/20 text-pastel-sky-600 dark:text-pastel-sky-200 shadow-soft-sm"
-                  : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
+              onClick={() => setMobileStage("all")}
+              className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                mobileStage === "all"
+                  ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                  : "border-hairline bg-surface-elevated text-ink-2"
               }`}
             >
-              {col.title} ({count})
+              All ({leads.length})
             </button>
-          );
-        })}
-      </div>
+            {PIPELINE_COLUMNS.map((c) => {
+              const count = leads.filter((l) => l.status === c.id).length;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setMobileStage(c.id)}
+                  className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                    mobileStage === c.id ? c.badgeStyle : "border-hairline bg-surface-elevated text-ink-2"
+                  }`}
+                >
+                  {c.title} ({count})
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Pipeline Columns */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        {PIPELINE_COLUMNS.map((col) => {
-          const colLeads = leads.filter((l) => l.status === col.id);
-          const colValue = colLeads.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
-          const isHiddenOnMobile = mobileStage !== "all" && mobileStage !== col.id;
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5 items-start">
+            {PIPELINE_COLUMNS.filter(
+              (col) => mobileStage === "all" || col.id === mobileStage
+            ).map((col) => {
+              const colLeads = leads.filter((l) => l.status === col.id);
+              const colTotal = colLeads.reduce((acc, l) => acc + (Number(l.value) || 0), 0);
 
-          return (
-            <div
-              key={col.id}
-              className={`${isHiddenOnMobile ? "hidden lg:flex" : "flex"} flex-col rounded-lg border border-slate-200/80 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-900/60 p-3 shadow-soft-sm min-h-[150px] lg:min-h-[500px]`}
-            >
-              {/* Column Header */}
-              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-carbon-800 pb-2 mb-3">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-bold text-slate-800 dark:text-carbon-100">{col.title}</h3>
-                  <span className={`rounded border px-1.5 py-0.2 text-[10px] font-semibold ${col.badgeBg}`}>
-                    {colLeads.length}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-carbon-400">
-                  ₹{colValue.toLocaleString()}
-                </span>
-              </div>
-
-              {/* Cards List */}
-              <div className="flex-1 space-y-2.5 overflow-y-auto">
-                {colLeads.length === 0 ? (
-                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 dark:border-carbon-800 text-[11px] text-slate-400 dark:text-carbon-500">
-                    No leads in this stage
+              return (
+                <div
+                  key={col.id}
+                  className="flex flex-col rounded-xl border border-hairline bg-surface p-3 min-h-[300px]"
+                >
+                  <div className="flex items-center justify-between border-b border-hairline pb-2.5 mb-3">
+                    <div>
+                      <h3 className="text-xs font-semibold text-ink">{col.title}</h3>
+                      <p className="font-mono text-[11px] text-ink-muted tabular-nums">
+                        ₹{colTotal.toLocaleString()}
+                      </p>
+                    </div>
+                    <span className={`nf-badge tabular-nums ${col.badgeStyle}`}>
+                      {colLeads.length}
+                    </span>
                   </div>
-                ) : (
-                  colLeads.map((lead) => (
-                    <div
-                      key={lead.id}
-                      className="rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3.5 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-soft-md"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <h4 className="text-xs font-bold text-slate-800 dark:text-carbon-100 leading-tight">
+
+                  <div className="space-y-2.5">
+                    {colLeads.length === 0 ? (
+                      <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-hairline text-[11px] text-ink-muted">
+                        No leads
+                      </div>
+                    ) : (
+                      colLeads.map((lead) => (
+                        <div
+                          key={lead.id}
+                          className="group rounded-lg border border-hairline bg-surface-elevated p-3 transition-colors hover:border-hairline-strong"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-semibold text-ink leading-snug">
                               {lead.company_name}
-                            </h4>
-                            {lead.notes?.includes("[Outreach Engine]") && (
-                              <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-pastel-mint-700 dark:text-pastel-mint-300">
-                                AI Outreach
-                              </span>
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteLead(lead.id)}
+                              aria-label={`Delete ${lead.company_name}`}
+                              className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-ink-muted hover:text-pastel-rose-ink"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <p className="mt-0.5 text-[11px] text-ink-2">{lead.contact_person}</p>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+                            <span className="font-mono font-semibold text-ink tabular-nums">
+                              ₹{(Number(lead.value) || 0).toLocaleString()}
+                            </span>
+                            <a
+                              href={`mailto:${lead.email}`}
+                              aria-label={`Email ${lead.contact_person}`}
+                              className="hover:text-ink"
+                            >
+                              <Mail className="h-3 w-3" />
+                            </a>
+                            {lead.phone && (
+                              <a
+                                href={`tel:${lead.phone}`}
+                                aria-label={`Call ${lead.contact_person}`}
+                                className="hover:text-ink"
+                              >
+                                <Phone className="h-3 w-3" />
+                              </a>
                             )}
                           </div>
-                          <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-400">
-                            {lead.contact_person}
-                          </p>
-                        </div>
-                        <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-pastel-mint-600 dark:text-pastel-mint-300">
-                          ₹{Number(lead.value).toLocaleString()}
-                        </span>
-                      </div>
 
-                      {/* Contact Details */}
-                      <div className="mt-2.5 space-y-1 text-[11px] text-slate-500 dark:text-carbon-400">
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Mail className="h-3 w-3 text-slate-400 dark:text-carbon-500 shrink-0" />
-                          <span className="truncate">{lead.email}</span>
-                        </div>
-                        {lead.phone && (
-                          <div className="flex items-center gap-1.5 truncate">
-                            <Phone className="h-3 w-3 text-slate-400 dark:text-carbon-500 shrink-0" />
-                            <span>{lead.phone}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {lead.notes && (
-                        <p className="mt-2 rounded bg-slate-50 dark:bg-carbon-800/70 p-1.5 text-[10px] text-slate-500 dark:text-carbon-400 italic line-clamp-2">
-                          "{lead.notes}"
-                        </p>
-                      )}
-
-                      {/* Actions */}
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-carbon-800 pt-2 text-[10px]">
-                        <button
-                          onClick={() => handleDeleteLead(lead.id)}
-                          title="Delete opportunity"
-                          className="text-slate-400 dark:text-carbon-500 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-
-                        {/* Move next stage */}
-                        {col.id !== "won" && (
-                          <button
-                            onClick={() => {
-                              const order: LeadStatus[] = ["new", "contacted", "proposal_sent", "negotiation", "won"];
-                              const currIdx = order.indexOf(col.id);
-                              if (currIdx !== -1 && currIdx < order.length - 1) {
-                                handleMoveStatus(lead.id, order[currIdx + 1]);
-                              }
-                            }}
-                            className="flex items-center gap-1 font-semibold text-pastel-sky-600 dark:text-pastel-sky-300 hover:text-pastel-sky-700 dark:hover:text-pastel-sky-200 hover:underline"
+                          <select
+                            aria-label={`Move ${lead.company_name}`}
+                            value={lead.status}
+                            onChange={(e) =>
+                              handleMoveStatus(lead.id, e.target.value as LeadStatus)
+                            }
+                            className="mt-2.5 w-full rounded border border-hairline bg-surface px-2 py-1 text-[11px] font-medium text-ink focus:border-[var(--focus-ring)] focus:outline-none"
                           >
-                            <span>Next Stage</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Add Lead Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 shadow-soft-sm">
-                  <Briefcase className="h-4 w-4" />
+                            {PIPELINE_COLUMNS.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.title}
+                              </option>
+                            ))}
+                            <option value="lost">Lost</option>
+                          </select>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-carbon-100">
-                    Add Prospective Client
-                  </h3>
-                  <p className="text-[11px] text-slate-400 dark:text-carbon-500">
-                    Track client acquisition in sales pipeline
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-500 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateLead} className="mt-4 space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Company / Organization Name
-                </label>
-                <div className="relative">
-                  <Building className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type="text"
-                    required
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="e.g. Acme FinTech Corp"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Key Contact Person
-                </label>
-                <div className="relative">
-                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type="text"
-                    required
-                    value={contactPerson}
-                    onChange={(e) => setContactPerson(e.target.value)}
-                    placeholder="e.g. Sarah Jenkins (Head of Marketing)"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none focus:ring-2 focus:ring-pastel-sky-100 dark:focus:ring-pastel-sky-500/20"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="sarah@acme.com"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                    Phone / WhatsApp
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 555-0192"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Estimated Deal Value (₹)
-                </label>
-                <div className="relative">
-                  <IndianRupee className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type="number"
-                    min={0}
-                    step={100}
-                    required
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    placeholder="5000"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Assigned Sales Lead
-                </label>
-                <select
-                  value={assignedTo}
-                  onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.role})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Scope & Project Notes
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Website redesign and custom CRM automation scope..."
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-sky-400 focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-carbon-800">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-md border border-pastel-sky-300 dark:border-pastel-sky-400/50 bg-pastel-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-sky-400 disabled:opacity-50"
-                >
-                  {submitting ? "Adding..." : "Add to Pipeline"}
-                </button>
-              </div>
-            </form>
+              );
+            })}
           </div>
-        </div>
+        </>
       )}
+
+      {/* Slide-over Drawer for Creating Lead */}
+      <Drawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        title="Add Prospective Client"
+        subtitle="Create a new pipeline opportunity."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(false)}
+              className="nf-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="crm-create-lead-form"
+              disabled={submitting}
+              className="nf-btn-sky"
+            >
+              {submitting ? "Creating…" : "Create Opportunity"}
+            </button>
+          </div>
+        }
+      >
+        <form id="crm-create-lead-form" onSubmit={handleCreateLead} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="lead-company" className="mb-1 block text-xs font-medium text-ink-2">
+                Company name
+              </label>
+              <input
+                id="lead-company"
+                type="text"
+                required
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Acme Ventures"
+                className="nf-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-contact" className="mb-1 block text-xs font-medium text-ink-2">
+                Contact person
+              </label>
+              <input
+                id="lead-contact"
+                type="text"
+                required
+                value={contactPerson}
+                onChange={(e) => setContactPerson(e.target.value)}
+                placeholder="Jane Doe"
+                className="nf-input"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="lead-email" className="mb-1 block text-xs font-medium text-ink-2">
+                Email
+              </label>
+              <input
+                id="lead-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="jane@acme.com"
+                className="nf-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-phone" className="mb-1 block text-xs font-medium text-ink-2">
+                Phone
+              </label>
+              <input
+                id="lead-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="nf-input font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="lead-value" className="mb-1 block text-xs font-medium text-ink-2">
+                Est. Deal Value (₹)
+              </label>
+              <input
+                id="lead-value"
+                type="number"
+                required
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder="25000"
+                className="nf-input font-mono"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-owner" className="mb-1 block text-xs font-medium text-ink-2">
+                Assign owner
+              </label>
+              <select
+                id="lead-owner"
+                value={assignedTo}
+                onChange={(e) => setAssignedTo(e.target.value)}
+                className="nf-input"
+              >
+                <option value="">Unassigned</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="lead-notes" className="mb-1 block text-xs font-medium text-ink-2">
+              Project scope &amp; notes
+            </label>
+            <textarea
+              id="lead-notes"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Summary of client goals or required deliverables…"
+              className="nf-input resize-none"
+            />
+          </div>
+        </form>
+      </Drawer>
     </div>
   );
 };

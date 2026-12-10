@@ -14,39 +14,27 @@ import {
 } from "@/lib/firebase";
 import { UserRole } from "@/lib/types";
 import {
-  User,
-  Shield,
-  KeyRound,
-  CheckCircle2,
-  AlertCircle,
+  Check,
+  Copy,
   Eye,
   EyeOff,
-  Sparkles,
   Lock,
-  Copy,
-  Check,
-  Briefcase,
-  Users,
-  FileText,
-  Kanban,
-  Palette,
-  ExternalLink,
-  Sun,
   Moon,
+  Sun,
+  Shield,
 } from "lucide-react";
 
 export const ProfileManagement: React.FC = () => {
-  const { user, teamMember, role, refreshProfile } = useAuth();
+  const { user, teamMember, role, refreshProfile, canAccessCRM, canAccessCMS, canManageUsers, canManageRoles, isAdmin } =
+    useAuth();
   const { theme, setTheme } = useTheme();
   const { success, error: toastError, info } = useToast();
 
-  // Profile Information State
   const [name, setName] = useState(teamMember?.name || user?.displayName || "");
   const [initials, setInitials] = useState(teamMember?.avatar_initials || "NF");
   const [color, setColor] = useState(teamMember?.color || "lavender");
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Password Management State
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -55,10 +43,8 @@ export const ProfileManagement: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
-  // Copied UID state
   const [copiedUid, setCopiedUid] = useState(false);
 
-  // Synchronize state when teamMember loads
   useEffect(() => {
     if (teamMember) {
       setName(teamMember.name);
@@ -69,9 +55,7 @@ export const ProfileManagement: React.FC = () => {
     }
   }, [teamMember, user]);
 
-  const isGoogleUser = user?.providerData?.some(
-    (p) => p.providerId === "google.com"
-  );
+  const isGoogleUser = user?.providerData?.some((p) => p.providerId === "google.com");
 
   const roleTitles: Record<UserRole, string> = {
     admin: "Admin / CTO",
@@ -81,46 +65,26 @@ export const ProfileManagement: React.FC = () => {
     member: "Team Member",
   };
 
-  const roleBadgeStyles: Record<UserRole, string> = {
-    admin: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
-    ceo: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30",
-    sales_manager: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30",
-    lead_manager: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30",
-    member: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700",
-  };
-
   const colorThemes = [
     {
       id: "lavender",
-      name: "Pastel Lavender",
-      bgClass: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20",
-      borderClass: "border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
-      textClass: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
-      activeRing: "ring-pastel-lavender-400",
+      name: "Lavender",
+      tone: "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink",
     },
     {
       id: "mint",
-      name: "Pastel Mint",
-      bgClass: "bg-pastel-mint-100 dark:bg-pastel-mint-500/20",
-      borderClass: "border-pastel-mint-200 dark:border-pastel-mint-400/30",
-      textClass: "text-pastel-mint-500 dark:text-pastel-mint-300",
-      activeRing: "ring-pastel-mint-400",
+      name: "Sage Mint",
+      tone: "border-pastel-mint-border bg-pastel-mint-bg text-pastel-mint-ink",
     },
     {
       id: "peach",
-      name: "Pastel Peach",
-      bgClass: "bg-pastel-peach-100 dark:bg-pastel-peach-500/20",
-      borderClass: "border-pastel-peach-200 dark:border-pastel-peach-400/30",
-      textClass: "text-pastel-peach-500 dark:text-pastel-peach-300",
-      activeRing: "ring-pastel-peach-400",
+      name: "Peach",
+      tone: "border-pastel-peach-border bg-pastel-peach-bg text-pastel-peach-ink",
     },
     {
       id: "sky",
-      name: "Pastel Sky",
-      bgClass: "bg-pastel-sky-100 dark:bg-pastel-sky-500/20",
-      borderClass: "border-pastel-sky-200 dark:border-pastel-sky-400/30",
-      textClass: "text-pastel-sky-500 dark:text-pastel-sky-300",
-      activeRing: "ring-pastel-sky-400",
+      name: "Sky Blue",
+      tone: "border-pastel-sky-border bg-pastel-sky-bg text-pastel-sky-ink",
     },
   ];
 
@@ -137,20 +101,18 @@ export const ProfileManagement: React.FC = () => {
     e.preventDefault();
     if (!user) return;
     if (!name.trim()) {
-      toastError("Validation Error", "Full Name cannot be empty");
+      toastError("Validation error", "Full name cannot be empty");
       return;
     }
 
     setSavingProfile(true);
     try {
-      // 1. Update Firebase Auth Display Name
       if (auth.currentUser) {
         await firebaseUpdateProfile(auth.currentUser, {
           displayName: name.trim(),
         });
       }
 
-      // 2. Update Supabase team_members profile
       const cleanInitials = (initials.trim() || name.slice(0, 2)).toUpperCase();
       await updateCurrentUserProfile(
         user.uid,
@@ -163,10 +125,9 @@ export const ProfileManagement: React.FC = () => {
       );
 
       await refreshProfile();
-      success("Profile Updated", "Your profile details have been saved successfully");
+      success("Profile updated", "Your profile changes are live.");
     } catch (err: any) {
-      console.error("Profile update error:", err);
-      toastError("Update Failed", err?.message || "Failed to save profile changes");
+      toastError("Update failed", err?.message || "Failed to save profile changes");
     } finally {
       setSavingProfile(false);
     }
@@ -177,17 +138,17 @@ export const ProfileManagement: React.FC = () => {
     if (!user || !user.email) return;
 
     if (newPassword.length < 6) {
-      toastError("Validation Error", "New password must be at least 6 characters");
+      toastError("Validation error", "New password must be at least 6 characters");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      toastError("Validation Error", "New passwords do not match");
+      toastError("Validation error", "New passwords do not match");
       return;
     }
 
     if (!currentPassword) {
-      toastError("Validation Error", "Please enter your current password to confirm");
+      toastError("Validation error", "Enter your current password to confirm");
       return;
     }
 
@@ -196,551 +157,292 @@ export const ProfileManagement: React.FC = () => {
       const currentUser = auth.currentUser;
       if (!currentUser) throw new Error("No active authenticated session");
 
-      // 1. Re-authenticate user with current password
       const credential = EmailAuthProvider.credential(user.email, currentPassword);
       await reauthenticateWithCredential(currentUser, credential);
-
-      // 2. Update to new password
       await firebaseUpdatePassword(currentUser, newPassword);
 
-      // Reset password form fields
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      success("Password Changed", "Your password has been updated securely");
+      success("Password changed", "Your credentials have been updated.");
     } catch (err: any) {
-      console.error("Password update error:", err);
       const msg = err?.message || "Failed to update password";
       if (msg.includes("auth/wrong-password") || msg.includes("auth/invalid-credential")) {
-        toastError("Authentication Failed", "Current password is incorrect");
-      } else if (msg.includes("auth/requires-recent-login")) {
-        toastError(
-          "Session Expired",
-          "For security, please sign out and sign back in before changing your password"
-        );
+        toastError("Authentication failed", "Current password is incorrect");
       } else {
-        toastError("Update Failed", msg);
+        toastError("Update failed", msg);
       }
     } finally {
       setUpdatingPassword(false);
     }
   };
 
-  const currentColorTheme =
-    colorThemes.find((c) => c.id === color) || colorThemes[0];
-
-  const passwordsMatch = confirmPassword.length > 0 && newPassword === confirmPassword;
-  const passwordsMismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
-
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-carbon-100">
-              Account & Profile Settings
-            </h1>
-            <span
-              className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
-                roleBadgeStyles[role] || roleBadgeStyles.member
-              }`}
-            >
-              {roleTitles[role] || "Member"}
-            </span>
+    <div className="space-y-10">
+      {/* Header Summary */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-5">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-pastel-lavender-border bg-pastel-lavender-bg text-sm font-semibold text-pastel-lavender-ink">
+            {initials || "NF"}
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
-            Manage your personal profile, customize your agency badge, and update your security credentials.
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold tracking-tight text-ink">
+                {teamMember?.name || user?.displayName || "Team Member"}
+              </h2>
+              <span className="nf-badge border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink">
+                {roleTitles[role] || role}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-ink-2">{user?.email}</p>
+          </div>
+        </div>
+
+        {user?.uid && (
+          <button
+            type="button"
+            onClick={handleCopyUid}
+            className="nf-btn-secondary self-start sm:self-auto"
+          >
+            {copiedUid ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span className="font-mono text-[11px]">{user.uid.slice(0, 10)}…</span>
+          </button>
+        )}
+      </div>
+
+      {/* Appearance & Identity */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h3 className="text-sm font-semibold text-ink">Appearance &amp; Identity</h3>
+          <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+            Switch between Warm Alabaster pastel light mode and Obsidian Charcoal dark mode, and customize your badge initials.
           </p>
         </div>
-      </div>
 
-      {/* Profile Overview Hero Card (Strict soft square rounded-lg) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-        <div className="flex flex-col gap-5 sm:gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
-            {/* Live Avatar Preview (Strict soft square rounded-lg) */}
-            <div
-              className={`flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-lg border text-xl font-bold shadow-soft-sm transition-all duration-300 ${currentColorTheme.bgClass} ${currentColorTheme.borderClass} ${currentColorTheme.textClass}`}
-            >
-              {initials || "NF"}
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900 dark:text-carbon-100">
-                  {name || "Team Member"}
-                </h2>
-                <span className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-300">
-                  <Shield className="h-3 w-3 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-                  <span>{roleTitles[role] || "Member"}</span>
-                </span>
-              </div>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-carbon-400 break-all">
-                {user?.email || "verified-member@nexusforgeagency.in"}
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyUid}
-                  className="flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2 py-1 text-[11px] font-mono text-slate-600 dark:text-carbon-300 transition-all hover:bg-slate-100 dark:hover:bg-carbon-700 hover:text-slate-900 dark:hover:text-white active:scale-95"
-                  title="Click to copy UID"
-                >
-                  {copiedUid ? (
-                    <Check className="h-3 w-3 text-pastel-mint-500 dark:text-pastel-mint-300" />
-                  ) : (
-                    <Copy className="h-3 w-3 text-slate-400 dark:text-carbon-500" />
-                  )}
-                  <span>UID: {user?.uid?.slice(0, 10)}...</span>
-                </button>
-                <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-2 py-0.5 text-[10px] font-medium text-pastel-mint-500 dark:text-pastel-mint-300">
-                  Verified Agency Access
-                </span>
-              </div>
+        <form onSubmit={handleSaveProfile} className="space-y-5 lg:col-span-8 max-w-xl">
+          <div>
+            <span className="mb-2 block text-xs font-medium text-ink-2">Theme mode</span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setTheme("light")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
+                  theme === "light"
+                    ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                    : "border-hairline bg-surface-elevated text-ink-2 hover:text-ink"
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5" />
+                <span>Pastel Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme("dark")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
+                  theme === "dark"
+                    ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                    : "border-hairline bg-surface-elevated text-ink-2 hover:text-ink"
+                }`}
+              >
+                <Moon className="h-3.5 w-3.5" />
+                <span>Obsidian Dark</span>
+              </button>
             </div>
           </div>
 
-          {/* Subdomain Pill / Agency Info */}
-          <div className="rounded-md border border-slate-200/80 dark:border-carbon-800 bg-slate-50/80 dark:bg-carbon-950/60 p-3 text-left sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500">
-              Agency Domain
-            </p>
-            <p className="font-mono text-xs font-semibold text-slate-700 dark:text-carbon-200">
-              teams.nexusforgeagency.in
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400 dark:text-carbon-500">
-              RBAC synced with Firebase Auth & Supabase
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Interface Appearance Selector */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-800/60 bg-pastel-lavender-50 dark:bg-pastel-lavender-950/50 text-pastel-lavender-500">
-              <Palette className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Interface Mode</h3>
-              <p className="text-[11px] text-slate-500 dark:text-neutral-400">
-                Choose Light or Dark theme — saved automatically across pages and reloads.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme("light")}
-              className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
-                theme === "light"
-                  ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-950/50 text-pastel-lavender-600 dark:text-pastel-lavender-300 ring-1 ring-pastel-lavender-300"
-                  : "border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700"
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5 text-amber-500" />
-              <span>Light Mode</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme("dark")}
-              className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
-                theme === "dark"
-                  ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-950/50 text-pastel-lavender-600 dark:text-pastel-lavender-300 ring-1 ring-pastel-lavender-400"
-                  : "border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700"
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5 text-pastel-lavender-500" />
-              <span>Dark Mode</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Card 1: Personal Profile Information */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-              <User className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
-                Personal Information
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-carbon-400">
-                Update how your name and initials appear on tasks and agency boards.
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
-            {/* Display Name */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Full Name
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label htmlFor="prof-name" className="mb-1 block text-xs font-medium text-ink-2">
+                Full name
               </label>
               <input
+                id="prof-name"
                 type="text"
                 required
                 value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  const generated = e.target.value
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase();
-                  if (generated) setInitials(generated);
-                }}
-                placeholder="e.g. Shubham Gupta"
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                onChange={(e) => setName(e.target.value)}
+                className="nf-input"
               />
             </div>
 
-            {/* Email Address (Read-only) */}
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300">
-                  Agency Email
-                </label>
-                <span className="text-[10px] text-slate-400 dark:text-carbon-500">Admin Managed</span>
-              </div>
-              <input
-                type="email"
-                disabled
-                value={user?.email || ""}
-                className="w-full cursor-not-allowed rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50 dark:bg-carbon-950/60 px-3 py-2 font-mono text-base sm:text-xs text-slate-500 dark:text-carbon-400 focus:outline-none"
-              />
-            </div>
-
-            {/* Avatar Initials */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Badge Initials (Max 2 Chars)
+              <label htmlFor="prof-initials" className="mb-1 block text-xs font-medium text-ink-2">
+                Initials
               </label>
               <input
+                id="prof-initials"
                 type="text"
                 maxLength={2}
                 value={initials}
                 onChange={(e) => setInitials(e.target.value.toUpperCase())}
-                placeholder="e.g. SG"
-                className="w-full max-w-[120px] rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 font-mono text-base sm:text-xs font-semibold uppercase text-slate-800 dark:text-carbon-100 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                className="nf-input font-mono uppercase"
               />
-            </div>
-
-            {/* Color Theme Selector */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-2">
-                Badge Pastel Theme
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {colorThemes.map((c) => {
-                  const isSelected = color === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setColor(c.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-md border p-2.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
-                        isSelected
-                          ? `${c.bgClass} ${c.borderClass} ${c.textClass} ring-2 ${c.activeRing} shadow-soft-sm`
-                          : "border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-800"
-                      }`}
-                    >
-                      <div
-                        className={`h-4 w-4 rounded-sm border ${c.bgClass} ${c.borderClass}`}
-                      />
-                      <span className="text-[11px] capitalize">{c.id}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
-              >
-                <span>{savingProfile ? "Saving Details..." : "Save Profile Details"}</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Card 2: Password & Security (Edit Password) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 shadow-soft-sm">
-              <KeyRound className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
-                Security & Password
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-carbon-400">
-                Update your Firebase authentication credentials.
-              </p>
             </div>
           </div>
 
+          <div>
+            <span className="mb-2 block text-xs font-medium text-ink-2">Badge accent</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {colorThemes.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setColor(c.id)}
+                  className={`flex items-center justify-center rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
+                    color === c.id
+                      ? c.tone
+                      : "border-hairline bg-surface-elevated text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button type="submit" disabled={savingProfile} className="nf-btn-primary">
+            {savingProfile ? "Saving…" : "Save identity"}
+          </button>
+        </form>
+      </div>
+
+      {/* Account Password */}
+      <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-8 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h3 className="text-sm font-semibold text-ink">Password &amp; Sign-in</h3>
+          <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+            Manage your authentication credentials for this internal workspace.
+          </p>
+        </div>
+
+        <div className="lg:col-span-8 max-w-xl">
           {isGoogleUser ? (
-            <div className="mt-5 rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-pastel-sky-500/10 p-4 text-xs text-slate-700 dark:text-carbon-200">
-              <div className="flex items-center gap-2 font-semibold text-pastel-sky-500 dark:text-pastel-sky-300">
-                <Sparkles className="h-4 w-4" />
-                <span>Google Workspace Single Sign-On Active</span>
-              </div>
-              <p className="mt-1 text-[11px] text-slate-600 dark:text-carbon-300 leading-relaxed">
-                Your account is authenticated via Google Workspace. Your password and two-factor authentication are managed through your Google account.
-              </p>
+            <div className="rounded-xl border border-hairline bg-surface p-4 text-xs text-ink-2">
+              Signed in via <strong className="font-semibold text-ink">Google Workspace SSO</strong>. Manage password changes in your Google account settings.
             </div>
           ) : (
-            <form onSubmit={handleUpdatePassword} className="mt-5 space-y-4">
-              {/* Current Password */}
+            <form onSubmit={handleUpdatePassword} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Current Password
+                <label htmlFor="prof-curr-pw" className="mb-1 block text-xs font-medium text-ink-2">
+                  Current password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
+                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
                   <input
+                    id="prof-curr-pw"
                     type={showCurrentPassword ? "text" : "password"}
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Enter existing password"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                    className="nf-input pl-9 pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
+                    aria-label="Toggle current password"
+                    className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
                   >
-                    {showCurrentPassword ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* New Password */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  New Password (Min 6 Characters)
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type={showNewPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter secure new password"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
-                  >
-                    {showNewPassword ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="prof-new-pw" className="mb-1 block text-xs font-medium text-ink-2">
+                    New password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="prof-new-pw"
+                      type={showNewPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="nf-input pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      aria-label="Toggle new password"
+                      className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
+                    >
+                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="prof-conf-pw" className="mb-1 block text-xs font-medium text-ink-2">
+                    Confirm password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="prof-conf-pw"
+                      type={showConfirmPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="nf-input pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      aria-label="Toggle confirmation password"
+                      className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Confirm New Password */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat new password"
-                    className={`w-full rounded-md border bg-white dark:bg-carbon-950 pl-9 pr-9 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:outline-none focus:ring-2 ${
-                      passwordsMismatch
-                        ? "border-rose-300 dark:border-rose-400/40 focus:border-rose-400 focus:ring-rose-100 dark:focus:ring-rose-500/20"
-                        : passwordsMatch
-                        ? "border-pastel-mint-300 dark:border-pastel-mint-400/40 focus:border-pastel-mint-400 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-                        : "border-slate-200 dark:border-carbon-700 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                {/* Password Match Indicator */}
-                {passwordsMatch && (
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-pastel-mint-500 dark:text-pastel-mint-300">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Passwords match</span>
-                  </p>
-                )}
-                {passwordsMismatch && (
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-500 dark:text-rose-400">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Passwords do not match</span>
-                  </p>
-                )}
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={updatingPassword || passwordsMismatch}
-                  className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-peach-300 dark:border-pastel-peach-400/50 bg-pastel-peach-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-peach-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
-                >
-                  <span>
-                    {updatingPassword ? "Updating Password..." : "Update Password"}
-                  </span>
-                </button>
-              </div>
+              <button type="submit" disabled={updatingPassword} className="nf-btn-secondary">
+                {updatingPassword ? "Updating…" : "Update password"}
+              </button>
             </form>
           )}
         </div>
       </div>
 
-      {/* Card 3: RBAC Role & Access Transparency (Read-Only) */}
-      <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-sm transition-all duration-300 hover:shadow-soft-md">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-carbon-800 pb-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-            <Shield className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">
-              Role & Permissions Matrix
-            </h3>
-            <p className="text-[11px] text-slate-500 dark:text-carbon-400">
-              Your authorized operational privileges inside NexusForge Agency.
-            </p>
-          </div>
+      {/* RBAC Matrix */}
+      <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-8 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h3 className="text-sm font-semibold text-ink">Active Permissions</h3>
+          <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+            Authorized modules granted to your role inside NexusForge.
+          </p>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Task Board */}
-          <div className="rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/50 dark:bg-pastel-lavender-500/10 p-4 transition-all hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/15">
-            <div className="flex items-center justify-between">
-              <Kanban className="h-4 w-4 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-              <span className="flex items-center gap-1 rounded bg-pastel-mint-100 dark:bg-pastel-mint-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-mint-500 dark:text-pastel-mint-300">
-                <Check className="h-3 w-3" />
-                Active
-              </span>
-            </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Task Board</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
-              Create, review, and collaborate on agency deliverables.
-            </p>
-          </div>
-
-          {/* CRM & Leads */}
-          <div
-            className={`rounded-md border p-4 transition-all ${
-              role === "admin" || role === "ceo" || role === "sales_manager"
-                ? "border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/50 dark:bg-pastel-sky-500/10 hover:bg-pastel-sky-50 dark:hover:bg-pastel-sky-500/15"
-                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <Briefcase className="h-4 w-4 text-pastel-sky-500 dark:text-pastel-sky-300" />
-              {role === "admin" || role === "ceo" || role === "sales_manager" ? (
-                <span className="flex items-center gap-1 rounded bg-pastel-mint-100 dark:bg-pastel-mint-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-mint-500 dark:text-pastel-mint-300">
-                  <Check className="h-3 w-3" />
-                  Active
+        <div className="lg:col-span-8">
+          <div className="divide-y divide-hairline border-y border-hairline">
+            {[
+              { label: "Tasks & Deliverables Board", enabled: true },
+              { label: "Growth Hub (Sales CRM & Cold Outreach)", enabled: canAccessCRM },
+              { label: "Website Content CMS", enabled: Boolean(isAdmin || canAccessCMS) },
+              { label: "Team Directory & Role Governance", enabled: Boolean(canManageUsers || canManageRoles) },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between py-3 text-xs">
+                <span className="flex items-center gap-2 font-medium text-ink">
+                  <Shield className="h-3.5 w-3.5 text-ink-muted" />
+                  {item.label}
                 </span>
-              ) : (
-                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
-                  Locked
+                <span
+                  className={`nf-badge ${
+                    item.enabled
+                      ? "border-pastel-mint-border bg-pastel-mint-bg text-pastel-mint-ink"
+                      : "border-hairline bg-surface text-ink-muted"
+                  }`}
+                >
+                  {item.enabled ? "Authorized" : "Restricted"}
                 </span>
-              )}
-            </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Sales CRM</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
-              Client acquisition tracking and proposal pipelines.
-            </p>
-          </div>
-
-          {/* Website CMS */}
-          <div
-            className={`rounded-md border p-4 transition-all ${
-              role === "admin"
-                ? "border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/50 dark:bg-pastel-mint-500/10 hover:bg-pastel-mint-50 dark:hover:bg-pastel-mint-500/15"
-                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <FileText className="h-4 w-4 text-pastel-mint-500 dark:text-pastel-mint-300" />
-              {role === "admin" ? (
-                <span className="flex items-center gap-1 rounded bg-pastel-mint-100 dark:bg-pastel-mint-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-mint-500 dark:text-pastel-mint-300">
-                  <Check className="h-3 w-3" />
-                  Active
-                </span>
-              ) : (
-                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
-                  Admin Only
-                </span>
-              )}
-            </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Website CMS</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
-              Publish blog posts, portfolio items, and landing copy.
-            </p>
-          </div>
-
-          {/* Team Management */}
-          <div
-            className={`rounded-md border p-4 transition-all ${
-              role === "admin"
-                ? "border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/50 dark:bg-pastel-peach-500/10 hover:bg-pastel-peach-50 dark:hover:bg-pastel-peach-500/15"
-                : "border-slate-200 dark:border-carbon-800 bg-slate-50/60 dark:bg-carbon-950/60 opacity-60"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <Users className="h-4 w-4 text-pastel-peach-500 dark:text-pastel-peach-300" />
-              {role === "admin" ? (
-                <span className="flex items-center gap-1 rounded bg-pastel-mint-100 dark:bg-pastel-mint-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-pastel-mint-500 dark:text-pastel-mint-300">
-                  <Check className="h-3 w-3" />
-                  Active
-                </span>
-              ) : (
-                <span className="rounded bg-slate-200 dark:bg-carbon-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-carbon-400">
-                  Admin Only
-                </span>
-              )}
-            </div>
-            <h4 className="mt-2 text-xs font-bold text-slate-800 dark:text-carbon-100">Team RBAC</h4>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-carbon-400 leading-tight">
-              Provision agency users and manage access roles.
-            </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
     </div>
   );
 };
-
