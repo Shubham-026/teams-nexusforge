@@ -38,8 +38,12 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // 3. Strict Protection for CRM / Outreach: Sales Manager, Lead Manager, CEO, Admin ONLY
-  if (pathname.startsWith("/crm") || pathname.startsWith("/outreach")) {
+  // 3. Strict Protection for CRM / Outreach / Growth: Sales Manager, Lead Manager, CEO, Admin ONLY
+  if (
+    pathname.startsWith("/growth") ||
+    pathname.startsWith("/crm") ||
+    pathname.startsWith("/outreach")
+  ) {
     const allowed =
       role === "admin" ||
       role === "ceo" ||
@@ -63,5 +67,6 @@ export const config = {
     "/team/:path*",
     "/crm/:path*",
     "/outreach/:path*",
+    "/growth/:path*",
   ],
 };

@@ -1,4 +1,4 @@
-import { CRMBoard } from "@/components/crm/CRMBoard";
+import { GrowthWorkspace } from "@/components/growth/GrowthWorkspace";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export const metadata = {
@@ -13,7 +13,7 @@ export default function CRMPage() {
       allowedRoles={["admin", "ceo", "sales_manager", "lead_manager"]}
       moduleName="Sales CRM & Lead Pipeline"
     >
-      <CRMBoard />
+      <GrowthWorkspace initialTab="crm" />
     </RoleGuard>
   );
 }

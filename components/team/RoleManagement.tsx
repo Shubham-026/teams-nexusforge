@@ -1,46 +1,27 @@
 "use client";
 
 import React, { useState } from "react";
-import { CustomRole, UserRole } from "@/lib/types";
+import { CustomRole } from "@/lib/types";
 import { saveCustomRole, deleteCustomRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import {
-  Shield,
-  ShieldCheck,
-  Plus,
-  Trash2,
-  Lock,
-  Crown,
-  TrendingUp,
-  Briefcase,
-  Kanban,
-  FileText,
-  Users,
-  Check,
-  X,
-  AlertTriangle,
-  Sparkles,
-  Info,
-} from "lucide-react";
+import { Drawer } from "@/components/ui/Drawer";
+import { Plus, Trash2, Lock, Check, X } from "lucide-react";
 
 interface RoleManagementProps {
   onRoleUpdated?: () => void;
 }
 
 export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated }) => {
-  const { customRoles, refreshRoles, isAdmin, isCEO } = useAuth();
+  const { customRoles, refreshRoles, isAdmin } = useAuth();
   const { success, error: toastError, info: toastInfo } = useToast();
 
   const [savingRoleId, setSavingRoleId] = useState<string | null>(null);
   const [deleteRoleId, setDeleteRoleId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  // Local state for role edits before saving
   const [editedRoles, setEditedRoles] = useState<Record<string, CustomRole>>({});
 
-  // Add Role Modal state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
   const [newRoleName, setNewRoleName] = useState("");
   const [newRoleId, setNewRoleId] = useState("");
   const [newRoleDesc, setNewRoleDesc] = useState("");
@@ -51,7 +32,6 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
   const [newRoleTeam, setNewRoleTeam] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Auto-generate slug from role name
   const handleNameChange = (name: string) => {
     setNewRoleName(name);
     const slug = name
@@ -76,40 +56,28 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
     const original = customRoles.find((r) => r.id === roleId);
     if (!original) return;
 
-    // Enforce immutable system role restrictions:
-    // 1. CTO (admin) has ALL permissions locked to true
     if (roleId === "admin") {
-      toastInfo("Protected Role", "Admin / CTO maintains unrestricted access across all modules.");
+      toastInfo("Protected role", "Admin / CTO maintains unrestricted access.");
       return;
     }
 
-    // 2. CEO can NEVER have Website CMS (core technical functionality strictly reserved for CTO)
     if (roleId === "ceo" && field === "can_access_cms") {
       toastError(
-        "Technical Boundary",
-        "Website CMS is core technical functionality strictly reserved for the CTO."
+        "Technical boundary",
+        "Website CMS is core technical functionality reserved for Admin / CTO."
       );
       return;
     }
 
-    // 3. Only CTO can grant CMS permission to any other custom role
     if (field === "can_access_cms" && !isAdmin) {
-      toastError(
-        "CTO Authorization Required",
-        "Only the CTO can grant Website CMS access permissions."
-      );
+      toastError("CTO authorization required", "Only the CTO can grant Website CMS access.");
       return;
     }
 
     const current = getActiveRoleState(original);
-    const updated: CustomRole = {
-      ...current,
-      [field]: !current[field],
-    };
-
     setEditedRoles((prev) => ({
       ...prev,
-      [roleId]: updated,
+      [roleId]: { ...current, [field]: !current[field] },
     }));
   };
 
@@ -126,10 +94,10 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
         delete copy[roleId];
         return copy;
       });
-      success("Role Updated", `Permissions for "${roleToSave.name}" have been saved.`);
+      success("Role updated", `Permissions saved for "${roleToSave.name}".`);
       onRoleUpdated?.();
     } catch (err: any) {
-      toastError("Save Failed", err?.message || "Could not save role changes");
+      toastError("Save failed", err?.message || "Could not save role changes");
     } finally {
       setSavingRoleId(null);
     }
@@ -138,14 +106,13 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
   const handleCreateRole = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newRoleName.trim() || !newRoleId.trim()) {
-      toastError("Validation Error", "Role name and identifier are required.");
+      toastError("Validation error", "Role name and identifier are required.");
       return;
     }
 
-    // Validate ID format and uniqueness
     const cleanId = newRoleId.trim().toLowerCase();
     if (customRoles.some((r) => r.id === cleanId)) {
-      toastError("Conflict", `A role with identifier "${cleanId}" already exists.`);
+      toastError("Conflict", `Role "${cleanId}" already exists.`);
       return;
     }
 
@@ -159,16 +126,15 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
         is_system: false,
         can_access_tasks: newRoleTasks,
         can_access_crm: newRoleCRM,
-        can_access_cms: isAdmin ? newRoleCMS : false, // Locked if not CTO
+        can_access_cms: isAdmin ? newRoleCMS : false,
         can_manage_team: newRoleTeam,
         can_manage_roles: false,
       };
 
       await saveCustomRole(payload);
       await refreshRoles();
-      success("Role Created", `Custom role "${newRoleName}" is now active.`);
-      setIsAddModalOpen(false);
-      // Reset form
+      success("Role created", `Custom role "${newRoleName}" is active.`);
+      setIsAddDrawerOpen(false);
       setNewRoleName("");
       setNewRoleId("");
       setNewRoleDesc("");
@@ -179,7 +145,7 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
       setNewRoleTeam(false);
       onRoleUpdated?.();
     } catch (err: any) {
-      toastError("Creation Failed", err?.message || "Could not create new role");
+      toastError("Creation failed", err?.message || "Could not create role");
     } finally {
       setCreating(false);
     }
@@ -191,514 +157,302 @@ export const RoleManagement: React.FC<RoleManagementProps> = ({ onRoleUpdated })
     try {
       await deleteCustomRole(deleteRoleId);
       await refreshRoles();
-      success(
-        "Role Deleted",
-        "Role deleted. Any assigned members were automatically reassigned to Team Member."
-      );
+      success("Role deleted", "Assigned members were moved to Team Member.");
       setDeleteRoleId(null);
       onRoleUpdated?.();
     } catch (err: any) {
-      toastError("Delete Failed", err?.message || "Could not delete role");
+      toastError("Delete failed", err?.message || "Could not delete role");
     } finally {
       setDeleting(false);
     }
   };
 
-  const colorStyles: Record<string, { bg: string; border: string; text: string; badge: string }> = {
-    lavender: {
-      bg: "bg-pastel-lavender-50/60 dark:bg-pastel-lavender-500/10",
-      border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
-      text: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
-      badge: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
-    },
-    peach: {
-      bg: "bg-pastel-peach-50/60 dark:bg-pastel-peach-500/10",
-      border: "border-pastel-peach-200 dark:border-pastel-peach-400/30",
-      text: "text-pastel-peach-500 dark:text-pastel-peach-300",
-      badge: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30",
-    },
-    sky: {
-      bg: "bg-pastel-sky-50/60 dark:bg-pastel-sky-500/10",
-      border: "border-pastel-sky-200 dark:border-pastel-sky-400/30",
-      text: "text-pastel-sky-500 dark:text-pastel-sky-300",
-      badge: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30",
-    },
-    mint: {
-      bg: "bg-pastel-mint-50/60 dark:bg-pastel-mint-500/10",
-      border: "border-pastel-mint-200 dark:border-pastel-mint-400/30",
-      text: "text-pastel-mint-500 dark:text-pastel-mint-300",
-      badge: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30",
-    },
-    slate: {
-      bg: "bg-slate-50/70 dark:bg-carbon-800/50",
-      border: "border-slate-200 dark:border-carbon-700",
-      text: "text-slate-600 dark:text-carbon-300",
-      badge: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700",
-    },
-  };
+  const permissionColumns: {
+    key: keyof Pick<
+      CustomRole,
+      "can_access_tasks" | "can_access_crm" | "can_access_cms" | "can_manage_team"
+    >;
+    label: string;
+  }[] = [
+    { key: "can_access_tasks", label: "Tasks" },
+    { key: "can_access_crm", label: "Growth CRM" },
+    { key: "can_access_cms", label: "Content CMS" },
+    { key: "can_manage_team", label: "Team Admin" },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Informational Guidance Banner */}
-      <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/60 dark:bg-pastel-lavender-500/10 p-4 shadow-soft-sm">
-        <div className="flex items-start gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/30 bg-white dark:bg-carbon-900 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div className="space-y-1 text-xs">
-            <h4 className="font-semibold text-slate-900 dark:text-carbon-100">
-              Executive Role & Clearance Governance
-            </h4>
-            <p className="text-slate-600 dark:text-carbon-300">
-              Only the <span className="font-semibold text-slate-800 dark:text-carbon-100">CTO (Admin)</span> and{" "}
-              <span className="font-semibold text-slate-800 dark:text-carbon-100">CEO (Executive)</span> are authorized
-              to customize roles. The CTO holds complete administrative control including core technical
-              functionalities (<span className="font-mono text-pastel-lavender-600 dark:text-pastel-lavender-300">Website CMS</span>
-              ). The CEO manages team roles, tasks, and CRM, with core technical CMS access strictly reserved for the CTO.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Role Action Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-carbon-100">Configured Roles & Clearances</h2>
-          <p className="text-xs text-slate-500 dark:text-carbon-400">
-            Define permissions across Task Board, CRM Pipeline, Website CMS, and Team Provisioning.
+          <h3 className="text-sm font-semibold text-ink">Role Access Matrix</h3>
+          <p className="mt-0.5 text-xs text-ink-2">
+            Configure module permissions per role or define new custom roles.
           </p>
         </div>
 
         <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-3.5 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
+          type="button"
+          onClick={() => setIsAddDrawerOpen(true)}
+          className="nf-btn-primary self-start sm:self-auto"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Add Custom Role</span>
+          <span>New custom role</span>
         </button>
       </div>
 
-      {/* Roles Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {customRoles.map((role) => {
-          const activeRole = getActiveRoleState(role);
-          const hasEdits = Boolean(editedRoles[role.id]);
-          const isSystem = role.is_system;
-          const isRoleAdmin = role.id === "admin";
-          const isRoleCEO = role.id === "ceo";
-          const theme = colorStyles[role.color] || colorStyles.slate;
+      {/* Architectural Permissions Table */}
+      <div className="overflow-x-auto">
+        <table className="nf-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              {permissionColumns.map((col) => (
+                <th key={col.key} className="text-center">
+                  {col.label}
+                </th>
+              ))}
+              <th className="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {customRoles.map((baseRole) => {
+              const role = getActiveRoleState(baseRole);
+              const isDirty = Boolean(editedRoles[baseRole.id]);
+              const isSystemAdmin = role.id === "admin";
 
-          return (
-            <div
-              key={role.id}
-              className={`flex flex-col justify-between rounded-lg border bg-white dark:bg-carbon-900 p-4 sm:p-5 shadow-soft-sm transition-all duration-200 hover:shadow-md ${
-                hasEdits ? "border-pastel-lavender-400 ring-2 ring-pastel-lavender-100 dark:ring-pastel-lavender-500/20" : "border-slate-200/80 dark:border-carbon-800"
-              }`}
-            >
-              {/* Header */}
-              <div>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${theme.badge} shadow-soft-sm`}
-                    >
-                      {isRoleAdmin ? (
-                        <Crown className="h-4 w-4" />
-                      ) : isRoleCEO ? (
-                        <TrendingUp className="h-4 w-4" />
-                      ) : role.can_access_crm ? (
-                        <Briefcase className="h-4 w-4" />
-                      ) : (
-                        <Shield className="h-4 w-4" />
+              return (
+                <tr key={role.id}>
+                  <td>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-ink">{role.name}</span>
+                      {role.is_system && (
+                        <span className="inline-flex items-center gap-1 rounded border border-hairline bg-surface px-1.5 py-0.5 text-[10px] text-ink-muted">
+                          <Lock className="h-2.5 w-2.5" />
+                          System
+                        </span>
                       )}
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">{role.name}</h3>
-                        <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${theme.badge}`}>
-                          {role.id}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-carbon-400">
-                        {role.description || "Agency role configuration"}
-                      </p>
+                    <p className="font-mono text-[11px] text-ink-muted">{role.id}</p>
+                  </td>
+
+                  {permissionColumns.map((col) => {
+                    const enabled = Boolean(role[col.key]);
+                    const locked =
+                      isSystemAdmin ||
+                      (role.id === "ceo" && col.key === "can_access_cms") ||
+                      (col.key === "can_access_cms" && !isAdmin);
+
+                    return (
+                      <td key={col.key} className="text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePermission(role.id, col.key)}
+                          disabled={locked}
+                          aria-label={`${role.name} ${col.label} permission`}
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                            enabled
+                              ? "border-pastel-mint-border bg-pastel-mint-bg text-pastel-mint-ink"
+                              : "border-hairline bg-surface-elevated text-ink-muted"
+                          } ${locked ? "opacity-50 cursor-not-allowed" : "hover:border-hairline-strong"}`}
+                        >
+                          {enabled ? <Check className="h-3.5 w-3.5" /> : <X className="h-3 w-3 opacity-50" />}
+                        </button>
+                      </td>
+                    );
+                  })}
+
+                  <td className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      {isDirty && (
+                        <button
+                          type="button"
+                          onClick={() => handleSaveRole(role.id)}
+                          disabled={savingRoleId === role.id}
+                          className="nf-btn-mint min-h-[30px] px-2.5 py-1 text-[11px]"
+                        >
+                          {savingRoleId === role.id ? "Saving…" : "Save"}
+                        </button>
+                      )}
+                      {!role.is_system && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteRoleId(role.id)}
+                          aria-label={`Delete ${role.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-pastel-rose-bg hover:text-pastel-rose-ink"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
-                  </div>
-
-                  {/* System vs Custom Pill */}
-                  {isSystem ? (
-                    <span className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-100 dark:bg-carbon-800 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:text-carbon-300">
-                      <Lock className="h-3 w-3 text-slate-400 dark:text-carbon-500" />
-                      <span>System Role</span>
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => setDeleteRoleId(role.id)}
-                      title="Delete this custom role"
-                      className="shrink-0 rounded-md border border-slate-200 dark:border-carbon-700 p-1.5 text-slate-400 dark:text-carbon-400 transition-colors hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Permissions Toggles List */}
-                <div className="mt-4 space-y-2.5 border-t border-slate-100 dark:border-carbon-800 pt-3">
-                  <span className="text-[11px] font-semibold text-slate-400 dark:text-carbon-500 uppercase tracking-wider block mb-1">
-                    Module Access Permissions
-                  </span>
-
-                  {/* 1. Tasks Board */}
-                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Kanban className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-carbon-400" />
-                      <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Task Board & Kanban</span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isRoleAdmin}
-                      onClick={() => handleTogglePermission(role.id, "can_access_tasks")}
-                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
-                        activeRole.can_access_tasks
-                          ? "bg-pastel-mint-400 justify-end pr-1"
-                          : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
-                      } ${isRoleAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
-                    </button>
-                  </div>
-
-                  {/* 2. Sales CRM */}
-                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Briefcase className="h-3.5 w-3.5 shrink-0 text-pastel-sky-500 dark:text-pastel-sky-300" />
-                      <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Sales CRM & Client Outreach</span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isRoleAdmin}
-                      onClick={() => handleTogglePermission(role.id, "can_access_crm")}
-                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
-                        activeRole.can_access_crm
-                          ? "bg-pastel-sky-400 justify-end pr-1"
-                          : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
-                      } ${isRoleAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
-                    </button>
-                  </div>
-
-                  {/* 3. Website CMS (CTO core technical functionality) */}
-                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-medium text-slate-700 dark:text-carbon-200 block">
-                          Website CMS (Core Technical)
-                        </span>
-                        {isRoleCEO && (
-                          <span className="text-[10px] text-slate-400 dark:text-carbon-500">
-                            Locked (CTO Core Technical Only)
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isRoleAdmin || isRoleCEO || !isAdmin}
-                      title={
-                        isRoleAdmin
-                          ? "CTO always has CMS access"
-                          : isRoleCEO
-                          ? "CEO access to Website CMS is restricted"
-                          : !isAdmin
-                          ? "Only CTO can grant Website CMS access"
-                          : "Toggle CMS access"
-                      }
-                      onClick={() => handleTogglePermission(role.id, "can_access_cms")}
-                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
-                        activeRole.can_access_cms
-                          ? "bg-pastel-lavender-400 justify-end pr-1"
-                          : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
-                      } ${isRoleAdmin || isRoleCEO || !isAdmin ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
-                    </button>
-                  </div>
-
-                  {/* 4. Team User Provisioning */}
-                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-100 dark:border-carbon-800 bg-slate-50/50 dark:bg-carbon-950/60 px-3 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Users className="h-3.5 w-3.5 shrink-0 text-pastel-peach-500 dark:text-pastel-peach-300" />
-                      <span className="text-xs font-medium text-slate-700 dark:text-carbon-200">Team User Management</span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isRoleAdmin || isRoleCEO}
-                      onClick={() => handleTogglePermission(role.id, "can_manage_team")}
-                      className={`flex h-5 w-9 shrink-0 items-center rounded-md transition-colors ${
-                        activeRole.can_manage_team
-                          ? "bg-pastel-peach-400 justify-end pr-1"
-                          : "bg-slate-300 dark:bg-carbon-700 justify-start pl-1"
-                      } ${isRoleAdmin || isRoleCEO ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      <span className="h-3.5 w-3.5 rounded-sm bg-white dark:bg-neutral-100 shadow-soft-sm" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Card Footer */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
-                <span className="text-[11px] text-slate-400 dark:text-carbon-500 font-mono">
-                  {isRoleAdmin
-                    ? "Full Access Root"
-                    : isRoleCEO
-                    ? "Executive (Excl. CMS)"
-                    : isSystem
-                    ? "Predefined System Role"
-                    : "Custom Configured Role"}
-                </span>
-
-                {hasEdits && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditedRoles((prev) => {
-                          const copy = { ...prev };
-                          delete copy[role.id];
-                          return copy;
-                        });
-                      }}
-                      className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2.5 py-1 text-xs text-slate-500 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
-                    >
-                      Reset
-                    </button>
-                    <button
-                      type="button"
-                      disabled={savingRoleId === role.id}
-                      onClick={() => handleSaveRole(role.id)}
-                      className="flex items-center gap-1.5 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-3 py-1 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-lavender-400 disabled:opacity-50"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      <span>{savingRoleId === role.id ? "Saving..." : "Save Changes"}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      {/* Add Custom Role Modal */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-carbon-100">Create Custom Role</h3>
-                  <p className="text-[11px] text-slate-400 dark:text-carbon-500">
-                    Define name, identifier, and module access permissions
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-500 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Add Custom Role Drawer */}
+      <Drawer
+        open={isAddDrawerOpen}
+        onClose={() => setIsAddDrawerOpen(false)}
+        title="Create Custom Role"
+        subtitle="Define a role identifier and module access flags."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsAddDrawerOpen(false)}
+              className="nf-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="create-role-form"
+              disabled={creating}
+              className="nf-btn-primary"
+            >
+              {creating ? "Creating…" : "Create role"}
+            </button>
+          </div>
+        }
+      >
+        <form id="create-role-form" onSubmit={handleCreateRole} className="space-y-4">
+          <div>
+            <label htmlFor="role-name" className="mb-1 block text-xs font-medium text-ink-2">
+              Role display name
+            </label>
+            <input
+              id="role-name"
+              type="text"
+              required
+              value={newRoleName}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder="e.g., Content Strategist"
+              className="nf-input"
+            />
+          </div>
 
-            <form onSubmit={handleCreateRole} className="mt-4 space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Role Display Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newRoleName}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  placeholder="e.g. Senior Product Designer"
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                />
-              </div>
+          <div>
+            <label htmlFor="role-id" className="mb-1 block text-xs font-medium text-ink-2">
+              System key
+            </label>
+            <input
+              id="role-id"
+              type="text"
+              required
+              value={newRoleId}
+              onChange={(e) => setNewRoleId(e.target.value)}
+              placeholder="content_strategist"
+              className="nf-input font-mono"
+            />
+          </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Role Identifier (Slug)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newRoleId}
-                  onChange={(e) => setNewRoleId(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-                  placeholder="e.g. senior_product_designer"
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-950 font-mono px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                />
-                <span className="text-[10px] text-slate-400 dark:text-carbon-500 mt-1 block">
-                  Used internally for RBAC evaluation and database checks.
-                </span>
-              </div>
+          <div>
+            <label htmlFor="role-desc" className="mb-1 block text-xs font-medium text-ink-2">
+              Description
+            </label>
+            <input
+              id="role-desc"
+              type="text"
+              value={newRoleDesc}
+              onChange={(e) => setNewRoleDesc(e.target.value)}
+              placeholder="Scope and responsibilities"
+              className="nf-input"
+            />
+          </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  value={newRoleDesc}
-                  onChange={(e) => setNewRoleDesc(e.target.value)}
-                  placeholder="e.g. Design deliverables, UI reviews, and asset management"
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Accent Color Theme
-                </label>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {[
-                    { id: "lavender", label: "Lavender", bg: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-300 dark:border-pastel-lavender-400/40" },
-                    { id: "peach", label: "Peach", bg: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-300 dark:border-pastel-peach-400/40" },
-                    { id: "sky", label: "Sky", bg: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-300 dark:border-pastel-sky-400/40" },
-                    { id: "mint", label: "Mint", bg: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-300 dark:border-pastel-mint-400/40" },
-                    { id: "slate", label: "Slate", bg: "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-300 dark:border-carbon-700" },
-                  ].map((color) => (
-                    <button
-                      type="button"
-                      key={color.id}
-                      onClick={() => setNewRoleColor(color.id)}
-                      className={`rounded-md border p-2 text-center text-[11px] font-semibold transition-all ${
-                        color.bg
-                      } ${newRoleColor === color.id ? "ring-2 ring-slate-800 dark:ring-carbon-200 scale-105" : "opacity-80"}`}
-                    >
-                      {color.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Module Permissions Checkboxes */}
-              <div className="space-y-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
-                <span className="text-xs font-semibold text-slate-700 dark:text-carbon-300 block mb-1">
-                  Initial Module Permissions
-                </span>
-
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
-                  <input
-                    type="checkbox"
-                    checked={newRoleTasks}
-                    onChange={(e) => setNewRoleTasks(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-carbon-600 text-pastel-lavender-500 focus:ring-pastel-lavender-200"
-                  />
-                  <span>Task Board & Kanban</span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
-                  <input
-                    type="checkbox"
-                    checked={newRoleCRM}
-                    onChange={(e) => setNewRoleCRM(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-carbon-600 text-pastel-sky-500 focus:ring-pastel-sky-200"
-                  />
-                  <span>Sales CRM & Lead Outreach</span>
-                </label>
-
-                <label
-                  className={`flex items-center gap-2 text-xs ${
-                    isAdmin ? "cursor-pointer text-slate-700 dark:text-carbon-300" : "opacity-60 cursor-not-allowed text-slate-400 dark:text-carbon-500"
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-ink-2">Badge accent</span>
+            <div className="grid grid-cols-4 gap-2">
+              {["lavender", "mint", "sky", "peach"].map((tone) => (
+                <button
+                  key={tone}
+                  type="button"
+                  onClick={() => setNewRoleColor(tone)}
+                  className={`rounded-lg border px-2 py-1.5 text-xs capitalize transition-colors ${
+                    newRoleColor === tone
+                      ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink font-medium"
+                      : "border-hairline bg-surface-elevated text-ink-2"
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    disabled={!isAdmin}
-                    checked={isAdmin ? newRoleCMS : false}
-                    onChange={(e) => setNewRoleCMS(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-carbon-600 text-pastel-lavender-500 focus:ring-pastel-lavender-200"
-                  />
-                  <span>Website CMS (Core Technical - CTO Exclusive)</span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-carbon-300">
-                  <input
-                    type="checkbox"
-                    checked={newRoleTeam}
-                    onChange={(e) => setNewRoleTeam(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-carbon-600 text-pastel-peach-500 focus:ring-pastel-peach-200"
-                  />
-                  <span>Team User Provisioning</span>
-                </label>
-              </div>
-
-              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
-                >
-                  Cancel
+                  {tone}
                 </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-lavender-400 disabled:opacity-50"
-                >
-                  {creating ? "Creating Role..." : "Create Role"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {deleteRoleId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-sm rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-5 shadow-soft-lg">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 text-rose-500 dark:text-rose-300">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-carbon-100">Delete Custom Role?</h3>
-                <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
-                  Are you sure you want to delete role <span className="font-mono font-semibold text-slate-700 dark:text-carbon-200">{deleteRoleId}</span>?
-                  Any active members with this role will be automatically reassigned to the default Team Member role.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteRoleId(null)}
-                className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleDeleteRole}
-                className="rounded-md border border-rose-300 dark:border-rose-400/50 bg-rose-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-soft-sm hover:bg-rose-600 disabled:opacity-50"
-              >
-                {deleting ? "Deleting..." : "Delete Role"}
-              </button>
+              ))}
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="space-y-2 border-t border-hairline pt-4">
+            <span className="block text-xs font-medium text-ink-2">Module permissions</span>
+            <label className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-xs">
+              <span>Tasks &amp; Deliverables</span>
+              <input
+                type="checkbox"
+                checked={newRoleTasks}
+                onChange={(e) => setNewRoleTasks(e.target.checked)}
+              />
+            </label>
+            <label className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-xs">
+              <span>Growth (Sales CRM &amp; Outreach)</span>
+              <input
+                type="checkbox"
+                checked={newRoleCRM}
+                onChange={(e) => setNewRoleCRM(e.target.checked)}
+              />
+            </label>
+            {isAdmin && (
+              <label className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-xs">
+                <span>Website Content CMS</span>
+                <input
+                  type="checkbox"
+                  checked={newRoleCMS}
+                  onChange={(e) => setNewRoleCMS(e.target.checked)}
+                />
+              </label>
+            )}
+            <label className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-xs">
+              <span>Team Management</span>
+              <input
+                type="checkbox"
+                checked={newRoleTeam}
+                onChange={(e) => setNewRoleTeam(e.target.checked)}
+              />
+            </label>
+          </div>
+        </form>
+      </Drawer>
+
+      {/* Delete Confirmation Drawer */}
+      <Drawer
+        open={Boolean(deleteRoleId)}
+        onClose={() => setDeleteRoleId(null)}
+        title="Delete Custom Role"
+        subtitle="Members assigned to this role will fall back to Team Member."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDeleteRoleId(null)}
+              className="nf-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteRole}
+              disabled={deleting}
+              className="nf-btn-danger"
+            >
+              {deleting ? "Deleting…" : "Confirm delete"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-xs leading-relaxed text-ink-2">
+          Removing custom role <span className="font-mono font-semibold text-ink">{deleteRoleId}</span> takes effect immediately across RBAC guards.
+        </p>
+      </Drawer>
     </div>
   );
 };
-

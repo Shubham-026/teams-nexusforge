@@ -2,49 +2,41 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { TeamMember, UserRole, CustomRole } from "@/lib/types";
+import { TeamMember, UserRole } from "@/lib/types";
 import { getTeamMembers, getSupabaseClient } from "@/lib/supabase";
-import { createTeamUser, deleteTeamUser, updateTeamUserRole } from "@/app/actions/adminUserActions";
+import {
+  createTeamUser,
+  deleteTeamUser,
+  updateTeamUserRole,
+} from "@/app/actions/adminUserActions";
 import { getAdminSecurityStatusAction } from "@/app/actions/adminSecurityActions";
 import type { AdminSecurityStatus } from "@/lib/adminSecurity";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
+import { Drawer } from "@/components/ui/Drawer";
 import { RoleManagement } from "./RoleManagement";
 import {
-  Users,
   UserPlus,
-  Shield,
-  ShieldCheck,
-  ShieldAlert,
-  KeyRound,
   Trash2,
-  Mail,
   Lock,
-  User as UserIcon,
-  X,
   Search,
   CheckCircle2,
   AlertCircle,
-  Briefcase,
-  Crown,
-  TrendingUp,
   Eye,
   EyeOff,
-  Sparkles,
 } from "lucide-react";
 
 export const TeamManagement: React.FC = () => {
-  const { user: currentUser, customRoles, canManageRoles, isAdmin, isCEO } = useAuth();
+  const { user: currentUser, customRoles, canManageRoles, isAdmin } = useAuth();
   const { success, error: toastError, info } = useToast();
-  
+
   const [activeTab, setActiveTab] = useState<"members" | "roles">("members");
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
 
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -56,13 +48,11 @@ export const TeamManagement: React.FC = () => {
   const [adminPassword, setAdminPassword] = useState("");
   const [showAdminPassword, setShowAdminPassword] = useState(false);
 
-  // Delete Authorization Modal State
   const [deleteTarget, setDeleteTarget] = useState<TeamMember | null>(null);
   const [deleteAdminPassword, setDeleteAdminPassword] = useState("");
   const [showDeleteAdminPassword, setShowDeleteAdminPassword] = useState(false);
   const [deletingUser, setDeletingUser] = useState(false);
 
-  // Admin Security Password Configuration Status
   const [securityStatus, setSecurityStatus] = useState<AdminSecurityStatus>({
     configured: true,
     tableMissing: false,
@@ -102,7 +92,7 @@ export const TeamManagement: React.FC = () => {
     fetchSecurityStatus();
   }, [fetchSecurityStatus]);
 
-  const resetModalState = () => {
+  const resetDrawerState = () => {
     setName("");
     setEmail("");
     setPassword("");
@@ -114,25 +104,25 @@ export const TeamManagement: React.FC = () => {
     setShowAdminPassword(false);
   };
 
-  const handleOpenModal = () => {
-    resetModalState();
+  const handleOpenProvisionDrawer = () => {
+    resetDrawerState();
     fetchSecurityStatus();
-    setIsModalOpen(true);
+    setIsDrawerOpen(true);
   };
 
-  const handleCloseModal = () => {
-    resetModalState();
-    setIsModalOpen(false);
+  const handleCloseProvisionDrawer = () => {
+    resetDrawerState();
+    setIsDrawerOpen(false);
   };
 
-  const handleOpenDeleteModal = (member: TeamMember) => {
+  const handleOpenDeleteDrawer = (member: TeamMember) => {
     setDeleteTarget(member);
     setDeleteAdminPassword("");
     setShowDeleteAdminPassword(false);
     fetchSecurityStatus();
   };
 
-  const handleCloseDeleteModal = () => {
+  const handleCloseDeleteDrawer = () => {
     setDeleteTarget(null);
     setDeleteAdminPassword("");
     setShowDeleteAdminPassword(false);
@@ -142,17 +132,17 @@ export const TeamManagement: React.FC = () => {
     e.preventDefault();
 
     if (password.length < 6) {
-      toastError("Password Too Short", "Password must be at least 6 characters.");
+      toastError("Password too short", "Password must be at least 6 characters.");
       return;
     }
 
     if (password !== confirmPassword) {
-      toastError("Password Mismatch", "Password and Confirm Password do not match.");
+      toastError("Password mismatch", "Password and Confirm Password do not match.");
       return;
     }
 
     if (!adminPassword.trim()) {
-      toastError("Authorization Required", "Please enter the Admin Security Password.");
+      toastError("Authorization required", "Enter the Admin Security Password.");
       return;
     }
 
@@ -170,12 +160,10 @@ export const TeamManagement: React.FC = () => {
           role,
           adminPassword,
         });
-      } catch (actionErr) {
+      } catch {
         actionThrew = true;
-        console.warn("Server action createTeamUser error, trying REST API fallback:", actionErr);
       }
 
-      // Only fall back to REST API if Server Action threw a transport/500 error
       if (actionThrew || !res) {
         const apiRes = await fetch("/api/admin/users", {
           method: "POST",
@@ -193,11 +181,11 @@ export const TeamManagement: React.FC = () => {
         throw new Error(res.error || "Failed to create user");
       }
 
-      success("User Provisioned", `Account created in Firebase & Supabase for ${name} (${role})`);
-      handleCloseModal();
+      success("Member provisioned", `Account created for ${name} (${role}).`);
+      handleCloseProvisionDrawer();
       await fetchMembers();
     } catch (err: any) {
-      toastError("Provision Failed", err?.message || "Failed to create user");
+      toastError("Provision failed", err?.message || "Failed to create user");
     } finally {
       setSubmitting(false);
     }
@@ -210,12 +198,12 @@ export const TeamManagement: React.FC = () => {
     const { id: uid, name: memberName, email: memberEmail } = deleteTarget;
 
     if (uid === currentUser?.uid || memberEmail === currentUser?.email) {
-      toastError("Restricted Action", "You cannot delete your own Administrator account");
+      toastError("Restricted action", "You cannot delete your own account.");
       return;
     }
 
     if (!deleteAdminPassword.trim()) {
-      toastError("Authorization Required", "Please enter the Admin Security Password.");
+      toastError("Authorization required", "Enter the Admin Security Password.");
       return;
     }
 
@@ -226,9 +214,8 @@ export const TeamManagement: React.FC = () => {
 
       try {
         res = await deleteTeamUser(uid, memberEmail, deleteAdminPassword);
-      } catch (actionErr) {
+      } catch {
         actionThrew = true;
-        console.warn("Server action deleteTeamUser error, trying REST API fallback:", actionErr);
       }
 
       if (actionThrew || !res) {
@@ -253,77 +240,61 @@ export const TeamManagement: React.FC = () => {
       }
 
       if (res.firebaseDeleted) {
-        success(
-          "User Deleted",
-          `User ${memberName} was permanently deleted from both Firebase Auth and Supabase.`
-        );
+        success("Member deleted", `${memberName} removed from Firebase Auth & Supabase.`);
       } else {
-        info(
-          "User Removed from Directory",
-          `User ${memberName} was removed from Supabase. Note: To delete Firebase Auth credentials automatically, configure FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.`
-        );
+        info("Removed from directory", `${memberName} removed from Supabase directory.`);
       }
-      handleCloseDeleteModal();
+      handleCloseDeleteDrawer();
       await fetchMembers();
     } catch (err: any) {
-      toastError("Delete Failed", err?.message || "Failed to delete user");
+      toastError("Delete failed", err?.message || "Failed to delete user");
     } finally {
       setDeletingUser(false);
     }
   };
 
-  const handleRoleChange = async (uid: string, newRole: UserRole, email?: string) => {
-    if (uid === currentUser?.uid || (email && email === currentUser?.email)) {
-      toastError("Restricted Action", "You cannot change your own Administrator role");
+  const handleRoleChange = async (uid: string, newRole: UserRole, memberEmail?: string) => {
+    if (uid === currentUser?.uid || (memberEmail && memberEmail === currentUser?.email)) {
+      toastError("Restricted action", "You cannot change your own Administrator role");
       return;
     }
 
-    // Determine color from customRoles
     const matchedCustomRole = customRoles.find((r) => r.id === newRole);
     const assignedColor = matchedCustomRole?.color || "lavender";
 
-    // Optimistically update the UI table instantly
     setMembers((prev) =>
       prev.map((m) =>
-        m.id === uid || (email && m.email === email)
+        m.id === uid || (memberEmail && m.email === memberEmail)
           ? { ...m, role: newRole, color: assignedColor }
           : m
       )
     );
 
     try {
-      // 1. Direct Supabase update from authenticated client
       try {
         const client = getSupabaseClient();
         let query = client
           .from("team_members")
           .update({ role: newRole, color: assignedColor });
-
-        if (email) {
-          query = query.or(`id.eq.${uid},email.ilike.${email}`);
+        if (memberEmail) {
+          query = query.or(`id.eq.${uid},email.ilike.${memberEmail}`);
         } else {
           query = query.eq("id", uid);
         }
         await query;
-      } catch (directErr) {
-        console.warn("Direct Supabase update notice:", directErr);
-      }
+      } catch {}
 
-      // 2. Server Action to sync Firebase claims and verify database
-      const res = await updateTeamUserRole(uid, newRole, email);
-      if (!res.success) {
-        throw new Error(res.error);
-      }
+      const res = await updateTeamUserRole(uid, newRole, memberEmail);
+      if (!res.success) throw new Error(res.error);
 
-      success("Role Updated", `Role updated to ${matchedCustomRole?.name || newRole}`);
+      success("Role updated", `Assigned ${matchedCustomRole?.name || newRole}`);
       await fetchMembers();
     } catch (err: any) {
-      toastError("Update Failed", err?.message || "Failed to update role");
-      await fetchMembers(); // Revert to source of truth on failure
+      toastError("Update failed", err?.message || "Failed to update role");
+      await fetchMembers();
     }
   };
 
-  // Filter members
   const filtered = members.filter((m) => {
     const matchSearch =
       m.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -332,783 +303,404 @@ export const TeamManagement: React.FC = () => {
     return matchSearch && matchRole;
   });
 
-  const roleBadgeStyle = (r: UserRole) => {
-    const matched = customRoles.find((cr) => cr.id === r);
-    const color = matched?.color || "slate";
-    switch (color) {
-      case "lavender":
-        return "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 border-pastel-lavender-200 dark:border-pastel-lavender-400/30";
-      case "peach":
-        return "bg-pastel-peach-100 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 border-pastel-peach-200 dark:border-pastel-peach-400/30";
-      case "sky":
-        return "bg-pastel-sky-100 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 border-pastel-sky-200 dark:border-pastel-sky-400/30";
-      case "mint":
-        return "bg-pastel-mint-100 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 border-pastel-mint-200 dark:border-pastel-mint-400/30";
-      default:
-        return "bg-slate-100 dark:bg-carbon-800 text-slate-600 dark:text-carbon-300 border-slate-200 dark:border-carbon-700";
-    }
-  };
-
-  // Password matching check
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
   const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-carbon-100">
-              Team & Role Governance
-            </h1>
-            <span className="rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 px-2 py-0.5 text-xs font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300">
-              {isAdmin ? "CTO Administrator" : isCEO ? "CEO Executive" : "Restricted"}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-carbon-400">
-            Provision team members, configure custom roles, and enforce RBAC clearances in Firebase & Supabase.
-          </p>
-        </div>
-
-        {/* Tab-specific Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
-          {isAdmin && (
-            <Link
-              href="/security"
-              className="flex items-center justify-center gap-2 rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 px-3.5 py-2.5 text-xs font-semibold text-pastel-peach-600 dark:text-pastel-peach-300 shadow-soft-sm transition-all duration-200 hover:bg-pastel-peach-100 dark:hover:bg-pastel-peach-500/25"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              <span>Admin Security Password</span>
-            </Link>
-          )}
-          {activeTab === "members" && (
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("members")}
+            className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              activeTab === "members"
+                ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                : "border-hairline bg-surface-elevated text-ink-2 hover:text-ink"
+            }`}
+          >
+            Team ({members.length})
+          </button>
+          {canManageRoles && (
             <button
-              onClick={handleOpenModal}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-md active:scale-95"
+              type="button"
+              onClick={() => setActiveTab("roles")}
+              className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                activeTab === "roles"
+                  ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                  : "border-hairline bg-surface-elevated text-ink-2 hover:text-ink"
+              }`}
             >
-              <UserPlus className="h-4 w-4" />
-              <span>Provision New Member</span>
+              Roles ({customRoles.length})
             </button>
           )}
         </div>
-      </div>
 
-      {/* Tab Switcher */}
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-slate-200/80 dark:border-carbon-800">
         <button
-          onClick={() => setActiveTab("members")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
-            activeTab === "members"
-              ? "border-pastel-lavender-500 text-pastel-lavender-600 dark:text-pastel-lavender-300 bg-pastel-lavender-50/50 dark:bg-pastel-lavender-500/10"
-              : "border-transparent text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-200"
-          }`}
+          type="button"
+          onClick={handleOpenProvisionDrawer}
+          className="nf-btn-primary self-start sm:self-auto"
         >
-          <Users className="h-4 w-4" />
-          <span>Team Directory ({members.length})</span>
+          <UserPlus className="h-3.5 w-3.5" />
+          <span>Provision member</span>
         </button>
-
-        {canManageRoles && (
-          <button
-            onClick={() => setActiveTab("roles")}
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-4 py-2.5 text-xs font-semibold transition-all ${
-              activeTab === "roles"
-                ? "border-pastel-lavender-500 text-pastel-lavender-600 dark:text-pastel-lavender-300 bg-pastel-lavender-50/50 dark:bg-pastel-lavender-500/10"
-                : "border-transparent text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-200"
-            }`}
-          >
-            <Shield className="h-4 w-4" />
-            <span>Roles & Access Control ({customRoles.length})</span>
-            <span className="rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 px-1.5 py-0.2 text-[9px] font-semibold text-pastel-peach-500 dark:text-pastel-peach-300">
-              CEO / CTO
-            </span>
-          </button>
-        )}
       </div>
 
-      {/* TAB CONTENT: Roles & Permissions Management */}
+      {!securityStatus.configured && isAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pastel-amber-border bg-pastel-amber-bg px-4 py-2.5 text-xs text-pastel-amber-ink">
+          <span>Admin Security Password is not set yet. Configure it in the Security tab before provisioning accounts.</span>
+          <Link href="/settings?tab=security" className="font-semibold underline whitespace-nowrap">
+            Open Security Vault
+          </Link>
+        </div>
+      )}
+
       {activeTab === "roles" && canManageRoles ? (
         <RoleManagement onRoleUpdated={fetchMembers} />
       ) : (
-        /* TAB CONTENT: Team Members Directory */
-        <div className="space-y-6">
-          {/* Role Distribution Stats */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <div className="rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50/70 dark:bg-carbon-900 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-carbon-300">
-                <span>Admins / CTO</span>
-                <Crown className="h-3.5 w-3.5 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-              </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-carbon-100">
-                {members.filter((m) => m.role === "admin").length}
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/70 dark:bg-carbon-900 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-carbon-300">
-                <span>Executive / CEO</span>
-                <TrendingUp className="h-3.5 w-3.5 text-pastel-peach-500 dark:text-pastel-peach-300" />
-              </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-carbon-100">
-                {members.filter((m) => m.role === "ceo").length}
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50/70 dark:bg-carbon-900 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-carbon-300">
-                <span>Sales Managers</span>
-                <Briefcase className="h-3.5 w-3.5 text-pastel-sky-500 dark:text-pastel-sky-300" />
-              </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-carbon-100">
-                {members.filter((m) => m.role === "sales_manager").length}
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50/70 dark:bg-carbon-900 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-carbon-300">
-                <span>Lead Managers</span>
-                <Shield className="h-3.5 w-3.5 text-pastel-mint-500 dark:text-pastel-mint-300" />
-              </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-carbon-100">
-                {members.filter((m) => m.role === "lead_manager").length}
-              </p>
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 rounded-lg border border-slate-200 dark:border-carbon-800 bg-slate-50/70 dark:bg-carbon-900 p-3 shadow-soft-sm">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-carbon-300">
-                <span>Total Members</span>
-                <Users className="h-3.5 w-3.5 text-slate-500 dark:text-carbon-400" />
-              </div>
-              <p className="mt-1 text-lg font-bold text-slate-900 dark:text-carbon-100">{members.length}</p>
-            </div>
-          </div>
-
-          {/* Filter & Search Bar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-sm">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
+        <div className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center border-y border-hairline py-3">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search member name or email..."
-                className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                placeholder="Search members…"
+                className="nf-input pl-9"
               />
             </div>
 
-            {/* Role Filter Tabs (Dynamic from customRoles) */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-md border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-1 text-xs shadow-soft-sm">
-              <button
-                onClick={() => setRoleFilter("all")}
-                className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-all ${
-                  roleFilter === "all"
-                    ? "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 font-semibold"
-                    : "text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-200"
-                }`}
-              >
-                All Roles
-              </button>
-              {customRoles.map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => setRoleFilter(r.id)}
-                  className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium capitalize transition-all ${
-                    roleFilter === r.id
-                      ? "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 font-semibold"
-                      : "text-slate-500 dark:text-carbon-400 hover:text-slate-800 dark:hover:text-carbon-200"
-                  }`}
-                >
-                  {r.name.replace(" (Executive)", "").replace("Admin / ", "")}
-                </button>
+            <select
+              aria-label="Filter by role"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="nf-input sm:w-48"
+            >
+              <option value="all">All roles</option>
+              {customRoles.map((cr) => (
+                <option key={cr.id} value={cr.id}>
+                  {cr.name}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
-          {/* Members Directory: Mobile Cards + Desktop Table */}
-          <div className="rounded-lg border border-slate-200/80 dark:border-carbon-800 bg-white dark:bg-carbon-900 shadow-soft-sm overflow-hidden">
-            {/* Mobile Card List */}
-            <div className="divide-y divide-slate-100 dark:divide-carbon-800 md:hidden">
-              {loading ? (
-                <div className="py-12 text-center text-xs text-slate-400 dark:text-carbon-500">
-                  Loading team members...
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400 dark:text-carbon-500">
-                  No team members found matching your search.
-                </div>
-              ) : (
-                filtered.map((member) => {
-                  const isCurrent = member.id === currentUser?.uid;
-                  const matchedRole = customRoles.find((r) => r.id === member.role);
-
-                  return (
-                    <div key={member.id} className="p-4 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm text-xs">
-                            {member.avatar_initials}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-carbon-100 text-sm">
-                              <span className="truncate">{member.name}</span>
-                              {isCurrent && (
-                                <span className="shrink-0 rounded bg-slate-100 dark:bg-carbon-800 px-1.5 py-0.2 text-[9px] text-slate-500 dark:text-carbon-400 font-medium">
-                                  You
-                                </span>
-                              )}
-                            </div>
-                            <p className="font-mono text-xs text-slate-500 dark:text-carbon-400 break-all">
-                              {member.email}
-                            </p>
-                          </div>
-                        </div>
-
-                        {isCurrent ? (
-                          <span className="shrink-0 text-[10px] text-slate-400 dark:text-carbon-500 font-medium italic">
-                            Protected
-                          </span>
-                        ) : (
-                          <button
-                            onClick={() => handleOpenDeleteModal(member)}
-                            title="Remove team member (Requires Admin Password)"
-                            className="shrink-0 rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 p-1.5 text-slate-400 dark:text-carbon-400 hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <select
-                          value={member.role}
-                          disabled={isCurrent}
-                          onChange={(e) =>
-                            handleRoleChange(member.id, e.target.value as UserRole, member.email)
-                          }
-                          className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all ${roleBadgeStyle(
-                            member.role
-                          )} focus:outline-none disabled:opacity-80`}
-                        >
-                          {customRoles.map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.name}
-                            </option>
-                          ))}
-                        </select>
-
-                        <div className="text-[11px] text-slate-500 dark:text-carbon-400">
-                          {member.role === "admin"
-                            ? "Full Access • CMS • RBAC"
-                            : member.role === "ceo"
-                            ? "Executive • Tasks • CRM"
-                            : [
-                                matchedRole?.can_access_tasks && "Tasks",
-                                matchedRole?.can_access_crm && "CRM",
-                                matchedRole?.can_access_cms && "CMS",
-                                matchedRole?.can_manage_team && "Team",
-                              ]
-                                .filter(Boolean)
-                                .join(" • ") || "Restricted Access"}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
+          {loading ? (
+            <div className="space-y-3 animate-pulse">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-12 w-full rounded bg-surface-subtle" />
+              ))}
             </div>
-
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 dark:border-carbon-800 bg-slate-50/70 dark:bg-carbon-800/60 text-[11px] font-semibold text-slate-500 dark:text-carbon-400 uppercase tracking-wider">
+          ) : filtered.length === 0 ? (
+            <div className="border-y border-hairline py-10 text-center text-xs text-ink-muted">
+              No team members match your filter.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="nf-table">
+                <thead>
                   <tr>
-                    <th className="px-5 py-3.5">Team Member</th>
-                    <th className="px-5 py-3.5">Agency Email</th>
-                    <th className="px-5 py-3.5">Assigned Role</th>
-                    <th className="px-5 py-3.5">Permissions Granted</th>
-                    <th className="px-5 py-3.5 text-right">Actions</th>
+                    <th>Member</th>
+                    <th>Role</th>
+                    <th className="text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-carbon-800">
-                  {loading ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400 dark:text-carbon-500">
-                        Loading team members...
-                      </td>
-                    </tr>
-                  ) : filtered.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-xs text-slate-400 dark:text-carbon-500">
-                        No team members found matching your search.
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((member) => {
-                      const isCurrent = member.id === currentUser?.uid;
-                      const matchedRole = customRoles.find((r) => r.id === member.role);
-
-                      return (
-                        <tr
-                          key={member.id}
-                          className="transition-colors hover:bg-slate-50/60 dark:hover:bg-carbon-800/50"
-                        >
-                          {/* Avatar & Name */}
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-3">
-                              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 font-semibold text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-                                {member.avatar_initials}
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-carbon-100">
-                                  <span>{member.name}</span>
-                                  {isCurrent && (
-                                    <span className="rounded bg-slate-100 dark:bg-carbon-800 px-1.5 py-0.2 text-[9px] text-slate-500 dark:text-carbon-400 font-medium">
-                                      You
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="font-mono text-[10px] text-slate-400 dark:text-carbon-500 truncate max-w-[120px] block">
-                                  {member.id.substring(0, 12)}...
-                                </span>
-                              </div>
+                <tbody>
+                  {filtered.map((m) => {
+                    const isSelf = m.id === currentUser?.uid || m.email === currentUser?.email;
+                    return (
+                      <tr key={m.id}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-pastel-lavender-border bg-pastel-lavender-bg text-xs font-semibold text-pastel-lavender-ink">
+                              {m.avatar_initials || "NF"}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-medium text-ink truncate">
+                                {m.name}{" "}
+                                {isSelf && (
+                                  <span className="ml-1 text-[11px] text-ink-muted">(You)</span>
+                                )}
+                              </p>
+                              <p className="font-mono text-[11px] text-ink-muted truncate">
+                                {m.email}
+                              </p>
                             </div>
-                          </td>
-
-                          {/* Email */}
-                          <td className="px-5 py-3.5 font-mono text-slate-600 dark:text-carbon-300">
-                            {member.email}
-                          </td>
-
-                          {/* Role Selector (Dynamic from customRoles) */}
-                          <td className="px-5 py-3.5">
-                            <select
-                              value={member.role}
-                              disabled={isCurrent}
-                              onChange={(e) =>
-                                handleRoleChange(member.id, e.target.value as UserRole, member.email)
-                              }
-                              className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-all ${roleBadgeStyle(
-                                member.role
-                              )} focus:outline-none disabled:opacity-80`}
-                            >
-                              {customRoles.map((r) => (
-                                <option key={r.id} value={r.id} className="bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100">
-                                  {r.name}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-
-                          {/* Permissions Description */}
-                          <td className="px-5 py-3.5 text-slate-500 dark:text-carbon-400">
-                            {member.role === "admin" && (
-                              <span className="text-pastel-lavender-500 dark:text-pastel-lavender-300 font-medium">
-                                Full Access • CMS (Core Tech) • Team RBAC
-                              </span>
-                            )}
-                            {member.role === "ceo" && (
-                              <span className="text-pastel-peach-500 dark:text-pastel-peach-300 font-medium">
-                                Executive Oversight • All Tasks • CRM & Pipeline
-                              </span>
-                            )}
-                            {member.role !== "admin" && member.role !== "ceo" && (
-                              <span className="text-slate-600 dark:text-carbon-300 font-medium">
-                                {[
-                                  matchedRole?.can_access_tasks && "Tasks",
-                                  matchedRole?.can_access_crm && "CRM",
-                                  matchedRole?.can_access_cms && "CMS",
-                                  matchedRole?.can_manage_team && "Team",
-                                ]
-                                  .filter(Boolean)
-                                  .join(" • ") || "Restricted Access"}
-                              </span>
-                            )}
-                          </td>
-
-                          {/* Actions */}
-                          <td className="px-5 py-3.5 text-right">
-                            {isCurrent ? (
-                              <span className="text-[11px] text-slate-400 dark:text-carbon-500 font-medium italic">
-                                Protected Admin
-                              </span>
-                            ) : (
-                              <button
-                                onClick={() => handleOpenDeleteModal(member)}
-                                title="Remove team member (Requires Admin Password)"
-                                className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 p-1.5 text-slate-400 dark:text-carbon-400 transition-colors hover:border-rose-200 dark:hover:border-rose-400/40 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-500 dark:hover:text-rose-300"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
+                          </div>
+                        </td>
+                        <td>
+                          <select
+                            aria-label={`Change role for ${m.name}`}
+                            disabled={isSelf}
+                            value={m.role}
+                            onChange={(e) =>
+                              handleRoleChange(m.id, e.target.value as UserRole, m.email)
+                            }
+                            className="rounded-md border border-hairline bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink disabled:opacity-60 focus:border-[var(--focus-ring)] focus:outline-none"
+                          >
+                            {customRoles.map((cr) => (
+                              <option key={cr.id} value={cr.id}>
+                                {cr.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            disabled={isSelf}
+                            onClick={() => handleOpenDeleteDrawer(m)}
+                            aria-label={`Remove ${m.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-pastel-rose-bg hover:text-pastel-rose-ink disabled:opacity-35 disabled:pointer-events-none"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
-          </div>
+          )}
         </div>
       )}
 
-      {/* Provision User Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-carbon-950/70 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-lg border border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-4 sm:p-6 shadow-soft-lg">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-                  <UserPlus className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-carbon-100">
-                    Provision Team Member
-                  </h3>
-                  <p className="text-[11px] text-slate-400 dark:text-carbon-500">
-                    Create Firebase credentials and assign RBAC role
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={handleCloseModal}
-                className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-500 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
+      {/* Provision Drawer */}
+      <Drawer
+        open={isDrawerOpen}
+        onClose={handleCloseProvisionDrawer}
+        title="Provision Team Account"
+        subtitle="Creates Firebase Auth credentials and syncs Supabase role profile."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleCloseProvisionDrawer}
+              className="nf-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="provision-user-form"
+              disabled={submitting}
+              className="nf-btn-primary"
+            >
+              {submitting ? "Provisioning…" : "Create account"}
+            </button>
+          </div>
+        }
+      >
+        <form id="provision-user-form" onSubmit={handleCreateUser} className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="prov-name" className="mb-1 block text-xs font-medium text-ink-2">
+                Full name
+              </label>
+              <input
+                id="prov-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Alex Rivera"
+                className="nf-input"
+              />
             </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleCreateUser} className="mt-4 space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Full Name
+            <div>
+              <label htmlFor="prov-role" className="mb-1 block text-xs font-medium text-ink-2">
+                Initial role
+              </label>
+              <select
+                id="prov-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                className="nf-input"
+              >
+                {customRoles.map((cr) => (
+                  <option key={cr.id} value={cr.id}>
+                    {cr.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="prov-email" className="mb-1 block text-xs font-medium text-ink-2">
+              Agency email
+            </label>
+            <input
+              id="prov-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="alex@nexusforgeagency.in"
+              className="nf-input"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="prov-pw" className="text-xs font-medium text-ink-2">
+                  Password
                 </label>
-                <div className="relative">
-                  <UserIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Vikram Malhotra"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                  />
-                </div>
+                <span className="text-[11px] text-ink-muted">Min 6 chars</span>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Agency Email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. vikram@nexusforgeagency.in"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                  />
-                </div>
-              </div>
-
-              {/* Password with See Password option */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300">
-                    Initial Password
-                  </label>
-                  <span className="text-[10px] text-slate-400 dark:text-carbon-500 font-mono">min 6 chars</span>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    tabIndex={-1}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300 transition-colors"
-                    title={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Confirm Password with See Password option */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className={`w-full rounded-md border bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:outline-none focus:ring-2 ${
-                      passwordsMismatch
-                        ? "border-rose-300 dark:border-rose-400/40 focus:border-rose-400 focus:ring-rose-100 dark:focus:ring-rose-500/20"
-                        : passwordsMatch
-                        ? "border-pastel-mint-300 dark:border-pastel-mint-400/40 focus:border-pastel-mint-400 focus:ring-pastel-mint-100 dark:focus:ring-pastel-mint-500/20"
-                        : "border-slate-200 dark:border-carbon-700 focus:border-pastel-lavender-400 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    tabIndex={-1}
-                    className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300 transition-colors"
-                    title={showConfirmPassword ? "Hide password" : "Show password"}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-
-                {/* Password match indicator */}
-                {passwordsMatch && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-pastel-mint-600 dark:text-pastel-mint-300 font-medium mt-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Passwords match perfectly</span>
-                  </div>
-                )}
-                {passwordsMismatch && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-rose-500 dark:text-rose-400 font-medium mt-1">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Passwords do not match</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Dynamic Role Selection */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                  RBAC Role & Clearance
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 shadow-soft-sm focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-                >
-                  {customRoles.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} {r.is_system ? "(System)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Admin Security Password Verification */}
-              <div className="rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/60 dark:bg-pastel-peach-500/10 p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-carbon-100">
-                    <ShieldCheck className="h-3.5 w-3.5 text-pastel-peach-500 dark:text-pastel-peach-300" />
-                    <span>Admin Security Password</span>
-                  </label>
-                  <span className="text-[10px] font-medium text-pastel-peach-600 dark:text-pastel-peach-300">Required</span>
-                </div>
-
-                {!securityStatus.configured ? (
-                  <div className="rounded border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 p-2 text-[11px] text-amber-800 dark:text-amber-300 space-y-1.5">
-                    <p className="font-medium">
-                      Admin Security Password is not configured yet.
-                    </p>
-                    {isAdmin ? (
-                      <Link
-                        href="/security"
-                        onClick={handleCloseModal}
-                        className="inline-flex items-center gap-1 font-semibold text-pastel-peach-600 dark:text-pastel-peach-300 underline hover:text-pastel-peach-700"
-                      >
-                        <KeyRound className="h-3 w-3" />
-                        <span>Set password in Admin Security Vault →</span>
-                      </Link>
-                    ) : (
-                      <p>Please ask an Admin / CTO to configure it in Admin Security.</p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                    <input
-                      type={showAdminPassword ? "text" : "password"}
-                      required
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                      placeholder="Enter Admin Security Password to authorize"
-                      className="w-full rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-pastel-peach-400 focus:outline-none focus:ring-2 focus:ring-pastel-peach-100 dark:focus:ring-pastel-peach-500/20"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowAdminPassword(!showAdminPassword)}
-                      tabIndex={-1}
-                      className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-200 transition-colors"
-                      title={showAdminPassword ? "Hide password" : "Show password"}
-                    >
-                      {showAdminPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-carbon-800">
+              <div className="relative">
+                <input
+                  id="prov-pw"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="nf-input pr-9"
+                />
                 <button
                   type="button"
-                  onClick={handleCloseModal}
-                  className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label="Toggle password"
+                  className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || passwordsMismatch || !securityStatus.configured || !adminPassword.trim()}
-                  className="rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-pastel-lavender-400 disabled:opacity-50 transition-all active:scale-95"
-                >
-                  {submitting ? "Provisioning..." : "Provision Account"}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Member Authorization Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-carbon-950/75 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-lg border border-rose-200 dark:border-rose-400/30 bg-white dark:bg-carbon-900 p-5 sm:p-6 shadow-soft-lg">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-carbon-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 text-rose-500 dark:text-rose-300 shadow-soft-sm">
-                  <ShieldAlert className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-carbon-100">
-                    Authorize Member Deletion
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-carbon-400">
-                    Admin Security Password required to permanently remove account
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={handleCloseDeleteModal}
-                disabled={deletingUser}
-                className="rounded-md border border-slate-200 dark:border-carbon-700 p-1 text-slate-400 dark:text-carbon-400 hover:bg-slate-50 dark:hover:bg-carbon-800 hover:text-slate-600 dark:hover:text-carbon-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
 
-            <form onSubmit={handleDeleteUser} className="mt-4 space-y-4">
-              <div className="rounded-md border border-rose-100 dark:border-rose-400/25 bg-rose-50/60 dark:bg-rose-500/10 p-3 text-xs">
-                <p className="text-slate-700 dark:text-carbon-200">
-                  You are about to permanently remove{" "}
-                  <span className="font-bold text-slate-900 dark:text-white">{deleteTarget.name}</span>{" "}
-                  (<span className="font-mono text-slate-600 dark:text-carbon-400">{deleteTarget.email}</span>).
-                </p>
-                <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-300 font-medium">
-                  This deletes their Firebase credentials and revokes workspace access immediately.
-                </p>
-              </div>
-
-              {!securityStatus.configured ? (
-                <div className="rounded-md border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/15 p-3 text-xs text-amber-800 dark:text-amber-300 space-y-1.5">
-                  <p className="font-semibold">Admin Security Password Not Configured</p>
-                  <p className="text-[11px]">
-                    Deletion is locked until an Admin Security Password is set.
-                  </p>
-                  {isAdmin ? (
-                    <Link
-                      href="/security"
-                      onClick={handleCloseDeleteModal}
-                      className="inline-flex items-center gap-1 font-semibold text-pastel-peach-600 dark:text-pastel-peach-300 underline hover:text-pastel-peach-700"
-                    >
-                      <KeyRound className="h-3.5 w-3.5" />
-                      <span>Configure in Admin Security Vault →</span>
-                    </Link>
-                  ) : (
-                    <p className="text-[11px]">Please ask an Admin / CTO to configure it.</p>
-                  )}
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1.5">
-                    Admin Security Password
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-                    <input
-                      type={showDeleteAdminPassword ? "text" : "password"}
-                      required
-                      autoFocus
-                      value={deleteAdminPassword}
-                      onChange={(e) => setDeleteAdminPassword(e.target.value)}
-                      placeholder="Enter Admin Security Password"
-                      className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-xs text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 shadow-soft-sm focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-500/20"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowDeleteAdminPassword(!showDeleteAdminPassword)}
-                      tabIndex={-1}
-                      className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-200 transition-colors"
-                      title={showDeleteAdminPassword ? "Hide password" : "Show password"}
-                    >
-                      {showDeleteAdminPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 dark:border-carbon-800 pt-3">
+            <div>
+              <label htmlFor="prov-pw-conf" className="mb-1 block text-xs font-medium text-ink-2">
+                Confirm password
+              </label>
+              <div className="relative">
+                <input
+                  id="prov-pw-conf"
+                  type={showConfirmPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="nf-input pr-9"
+                />
                 <button
                   type="button"
-                  disabled={deletingUser}
-                  onClick={handleCloseDeleteModal}
-                  className="rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-carbon-300 hover:bg-slate-50 dark:hover:bg-carbon-700"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label="Toggle confirm password"
+                  className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={deletingUser || !securityStatus.configured || !deleteAdminPassword.trim()}
-                  className="rounded-md border border-rose-300 dark:border-rose-400/50 bg-rose-500 px-4 py-2 text-xs font-semibold text-white shadow-soft-sm hover:bg-rose-600 disabled:opacity-50 transition-all active:scale-95"
-                >
-                  {deletingUser ? "Deleting..." : "Authorize & Delete"}
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+
+          {passwordsMatch && (
+            <p className="flex items-center gap-1 text-[11px] text-pastel-mint-ink">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Passwords match
+            </p>
+          )}
+          {passwordsMismatch && (
+            <p className="flex items-center gap-1 text-[11px] text-pastel-rose-ink">
+              <AlertCircle className="h-3.5 w-3.5" />
+              Passwords do not match
+            </p>
+          )}
+
+          <div className="border-t border-hairline pt-4">
+            <label htmlFor="prov-admin-pw" className="mb-1 block text-xs font-medium text-ink-2">
+              Admin security password
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
+              <input
+                id="prov-admin-pw"
+                type={showAdminPassword ? "text" : "password"}
+                required
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="Required authorization key"
+                className="nf-input pl-9 pr-9"
+              />
+              <button
+                type="button"
+                onClick={() => setShowAdminPassword(!showAdminPassword)}
+                aria-label="Toggle admin password"
+                className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
+              >
+                {showAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Drawer>
+
+      {/* Delete Member Drawer */}
+      <Drawer
+        open={Boolean(deleteTarget)}
+        onClose={handleCloseDeleteDrawer}
+        title="Remove Team Member"
+        subtitle="Revokes workspace access and deletes directory record."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleCloseDeleteDrawer}
+              className="nf-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="delete-member-form"
+              disabled={deletingUser}
+              className="nf-btn-danger"
+            >
+              {deletingUser ? "Deleting…" : "Confirm removal"}
+            </button>
+          </div>
+        }
+      >
+        {deleteTarget && (
+          <form id="delete-member-form" onSubmit={handleDeleteUser} className="space-y-4">
+            <div className="rounded-xl border border-pastel-rose-border bg-pastel-rose-bg p-4 text-xs">
+              <p className="font-semibold text-pastel-rose-ink">{deleteTarget.name}</p>
+              <p className="font-mono text-[11px] text-ink-2 mt-0.5">{deleteTarget.email}</p>
+            </div>
+
+            <div>
+              <label htmlFor="del-admin-pw" className="mb-1 block text-xs font-medium text-ink-2">
+                Admin security password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
+                <input
+                  id="del-admin-pw"
+                  type={showDeleteAdminPassword ? "text" : "password"}
+                  required
+                  value={deleteAdminPassword}
+                  onChange={(e) => setDeleteAdminPassword(e.target.value)}
+                  placeholder="Enter Admin Security Password"
+                  className="nf-input pl-9 pr-9"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteAdminPassword(!showDeleteAdminPassword)}
+                  aria-label="Toggle admin password"
+                  className="absolute right-2.5 top-2 text-ink-muted hover:text-ink"
+                >
+                  {showDeleteAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Drawer>
     </div>
   );
 };

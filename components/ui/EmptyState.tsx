@@ -12,32 +12,20 @@ interface EmptyStateProps {
 
 const accentStyles = {
   lavender: {
-    bg: "bg-pastel-lavender-50 dark:bg-carbon-900/70",
-    border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/30",
-    iconBg: "bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15",
-    iconColor: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
-    buttonBg: "bg-pastel-lavender-500 hover:bg-pastel-lavender-400 border-pastel-lavender-300 dark:border-pastel-lavender-400/50",
+    iconBox: "border-[var(--tone-lavender-border)] bg-[var(--tone-lavender-bg)] text-[var(--tone-lavender-ink)]",
+    btn: "nf-btn-primary",
   },
   mint: {
-    bg: "bg-pastel-mint-50 dark:bg-carbon-900/70",
-    border: "border-pastel-mint-200 dark:border-pastel-mint-400/30",
-    iconBg: "bg-pastel-mint-100 dark:bg-pastel-mint-500/15",
-    iconColor: "text-pastel-mint-500 dark:text-pastel-mint-300",
-    buttonBg: "bg-pastel-mint-500 hover:bg-pastel-mint-400 border-pastel-mint-300 dark:border-pastel-mint-400/50",
+    iconBox: "border-[var(--tone-mint-border)] bg-[var(--tone-mint-bg)] text-[var(--tone-mint-ink)]",
+    btn: "nf-btn-mint",
   },
   peach: {
-    bg: "bg-pastel-peach-50 dark:bg-carbon-900/70",
-    border: "border-pastel-peach-200 dark:border-pastel-peach-400/30",
-    iconBg: "bg-pastel-peach-100 dark:bg-pastel-peach-500/15",
-    iconColor: "text-pastel-peach-500 dark:text-pastel-peach-300",
-    buttonBg: "bg-pastel-peach-500 hover:bg-pastel-peach-400 border-pastel-peach-300 dark:border-pastel-peach-400/50",
+    iconBox: "border-[var(--tone-peach-border)] bg-[var(--tone-peach-bg)] text-[var(--tone-peach-ink)]",
+    btn: "nf-btn-peach",
   },
   sky: {
-    bg: "bg-pastel-sky-50 dark:bg-carbon-900/70",
-    border: "border-pastel-sky-200 dark:border-pastel-sky-400/30",
-    iconBg: "bg-pastel-sky-100 dark:bg-pastel-sky-500/15",
-    iconColor: "text-pastel-sky-500 dark:text-pastel-sky-300",
-    buttonBg: "bg-pastel-sky-500 hover:bg-pastel-sky-400 border-pastel-sky-300 dark:border-pastel-sky-400/50",
+    iconBox: "border-[var(--tone-sky-border)] bg-[var(--tone-sky-bg)] text-[var(--tone-sky-ink)]",
+    btn: "nf-btn-sky",
   },
 };
 
@@ -52,26 +40,19 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   const styles = accentStyles[accent];
 
   return (
-    <div className={`flex flex-col items-center justify-center rounded-lg border border-dashed ${styles.border} ${styles.bg} p-8 text-center transition-all duration-300`}>
-      {/* Soft square icon container (Strict: No rounded-full) */}
-      <div className={`flex h-12 w-12 items-center justify-center rounded-lg border ${styles.border} ${styles.iconBg} ${styles.iconColor} shadow-soft-sm`}>
-        <Icon className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-hairline-strong bg-surface p-10 text-center">
+      <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${styles.iconBox}`}>
+        <Icon className="h-5 w-5" />
       </div>
 
-      <h3 className="mt-3 text-sm font-semibold text-slate-800 dark:text-carbon-100">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-carbon-400">
-        {description}
-      </p>
+      <h3 className="mt-3.5 text-sm font-semibold text-ink">{title}</h3>
+      <p className="mt-1 max-w-sm text-xs leading-relaxed text-ink-2">{description}</p>
 
       {actionLabel && onAction && (
-        <button
-          onClick={onAction}
-          className={`mt-4 flex items-center gap-1.5 rounded-md border ${styles.buttonBg} px-3.5 py-2 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-soft-md active:scale-95`}
-        >
+        <button type="button" onClick={onAction} className={`${styles.btn} mt-4`}>
           {actionLabel}
         </button>
       )}
     </div>
   );
 };
-

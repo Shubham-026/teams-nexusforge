@@ -1,4 +1,4 @@
-import { ProfileManagement } from "@/components/profile/ProfileManagement";
+import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
 
 export const metadata = {
   title: "My Profile & Security | NexusForge Agency",
@@ -6,6 +6,6 @@ export const metadata = {
 };
 
 export default function ProfilePage() {
-  return <ProfileManagement />;
+  return <SettingsWorkspace initialTab="profile" />;
 }
 

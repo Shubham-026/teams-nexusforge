@@ -6,39 +6,43 @@ import { TaskCard } from "./TaskCard";
 import { CreateTaskModal } from "./CreateTaskModal";
 import { KanbanSkeleton } from "./KanbanSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getTasks, createTask, updateTaskStatus, updateTaskAssignees, deleteTask, subscribeToTasks, getTeamMembers } from "@/lib/supabase";
+import {
+  getTasks,
+  createTask,
+  updateTaskStatus,
+  updateTaskAssignees,
+  deleteTask,
+  subscribeToTasks,
+  getTeamMembers,
+} from "@/lib/supabase";
 import { getTaskAssigneeIds, getTaskAssignees } from "@/lib/taskUtils";
 import { useToast } from "@/context/ToastContext";
-import { Plus, Search, Filter, Kanban as KanbanIcon, Sparkles, CheckCircle2, Clock, CheckCheck, TrendingUp } from "lucide-react";
+import { Plus, Search, Kanban as KanbanIcon, List, Calendar, Trash2 } from "lucide-react";
 
-const initialColumns: { id: TaskStatus; title: string; color: string; border: string; bg: string }[] = [
+const initialColumns: { id: TaskStatus; title: string; dot: string; countStyle: string }[] = [
   {
     id: "todo",
     title: "To Do",
-    color: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
-    border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/25",
-    bg: "bg-pastel-lavender-50/50 dark:bg-carbon-900/70",
+    dot: "bg-pastel-lavender-ink",
+    countStyle: "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink",
   },
   {
     id: "in_progress",
     title: "In Progress",
-    color: "text-pastel-sky-500 dark:text-pastel-sky-300",
-    border: "border-pastel-sky-200 dark:border-pastel-sky-400/25",
-    bg: "bg-pastel-sky-50/50 dark:bg-carbon-900/70",
+    dot: "bg-pastel-sky-ink",
+    countStyle: "border-pastel-sky-border bg-pastel-sky-bg text-pastel-sky-ink",
   },
   {
     id: "review",
     title: "Review",
-    color: "text-pastel-peach-500 dark:text-pastel-peach-300",
-    border: "border-pastel-peach-200 dark:border-pastel-peach-400/25",
-    bg: "bg-pastel-peach-50/50 dark:bg-carbon-900/70",
+    dot: "bg-pastel-peach-ink",
+    countStyle: "border-pastel-peach-border bg-pastel-peach-bg text-pastel-peach-ink",
   },
   {
     id: "done",
     title: "Done",
-    color: "text-pastel-mint-500 dark:text-pastel-mint-300",
-    border: "border-pastel-mint-200 dark:border-pastel-mint-400/25",
-    bg: "bg-pastel-mint-50/50 dark:bg-carbon-900/70",
+    dot: "bg-pastel-mint-ink",
+    countStyle: "border-pastel-mint-border bg-pastel-mint-bg text-pastel-mint-ink",
   },
 ];
 
@@ -48,6 +52,7 @@ export const KanbanBoard: React.FC = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMember, setSelectedMember] = useState("");
+  const [viewMode, setViewMode] = useState<"board" | "list">("board");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverColumn, setDragOverColumn] = useState<TaskStatus | null>(null);
@@ -55,7 +60,6 @@ export const KanbanBoard: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [mobileStage, setMobileStage] = useState<"all" | TaskStatus>("all");
 
-  // Helper to persist to localStorage
   const saveToLocal = (newTasks: Task[]) => {
     try {
       localStorage.setItem("nexusforge_tasks", JSON.stringify(newTasks));
@@ -67,13 +71,14 @@ export const KanbanBoard: React.FC = () => {
   useEffect(() => {
     let mounted = true;
 
-    // 1. Initial hydration from localStorage if available
     try {
       const cached = localStorage.getItem("nexusforge_tasks");
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
-          const userOnly = parsed.filter((t) => !["task-01", "task-02", "task-03", "task-04"].includes(t.id));
+          const userOnly = parsed.filter(
+            (t) => !["task-01", "task-02", "task-03", "task-04"].includes(t.id)
+          );
           setTasks(userOnly);
         }
       }
@@ -81,13 +86,9 @@ export const KanbanBoard: React.FC = () => {
       console.warn("Failed reading tasks from cache:", e);
     }
 
-    // 2. Fetch live data exclusively from Supabase
     async function loadBoardData() {
       try {
-        const [remoteTasks, members] = await Promise.all([
-          getTasks(),
-          getTeamMembers(),
-        ]);
+        const [remoteTasks, members] = await Promise.all([getTasks(), getTeamMembers()]);
         if (mounted) {
           setTasks(remoteTasks || []);
           setTeamMembers(members || []);
@@ -98,8 +99,12 @@ export const KanbanBoard: React.FC = () => {
         if (mounted) {
           const msg = err?.message || "Database connection unverified";
           console.warn("Supabase load notice:", msg);
-          if (msg.includes("relation") || msg.includes("does not exist") || msg.includes("Failed to fetch")) {
-            setSyncNotice("Supabase tables not initialized or reachable. Showing local state.");
+          if (
+            msg.includes("relation") ||
+            msg.includes("does not exist") ||
+            msg.includes("Failed to fetch")
+          ) {
+            setSyncNotice("Supabase tables not initialized. Showing local state.");
           }
         }
       } finally {
@@ -110,11 +115,8 @@ export const KanbanBoard: React.FC = () => {
     }
     loadBoardData();
 
-    // 3. Subscribe to live task updates via Supabase Realtime
     const unsubscribe = subscribeToTasks(() => {
-      if (mounted) {
-        loadBoardData();
-      }
+      if (mounted) loadBoardData();
     });
 
     return () => {
@@ -131,7 +133,7 @@ export const KanbanBoard: React.FC = () => {
     try {
       await updateTaskStatus(taskId, newStatus);
     } catch (err: any) {
-      console.warn("Updated locally (Supabase write failed):", err?.message);
+      console.warn("Updated locally:", err?.message);
     }
   };
 
@@ -167,15 +169,13 @@ export const KanbanBoard: React.FC = () => {
 
     try {
       await deleteTask(taskId);
-      toast.success("Task Removed", "Deleted from Supabase database");
+      toast.success("Task removed", "Deleted from Supabase database");
       setSyncNotice(null);
     } catch (err: any) {
-      console.error("Delete task failed:", err);
-      // Revert optimistic delete if database rejected
       setTasks(previous);
       saveToLocal(previous);
       const msg = err?.message || "Could not delete task from database";
-      toast.error("Delete Failed", msg);
+      toast.error("Delete failed", msg);
       setSyncNotice(`Database error: ${msg}`);
     }
   };
@@ -200,8 +200,7 @@ export const KanbanBoard: React.FC = () => {
     try {
       await updateTaskAssignees(taskId, cleanIds);
     } catch (err: any) {
-      console.warn("Updated assignees locally (Supabase write notice):", err?.message);
-      toast.error("Assignees Save Notice", err?.message || "Could not persist assignees to Supabase");
+      toast.error("Assignees save notice", err?.message || "Could not persist assignees");
     }
   };
 
@@ -226,18 +225,15 @@ export const KanbanBoard: React.FC = () => {
       updated_at: new Date().toISOString(),
     };
 
-    // Save immediately to local state and localStorage
     setTasks((prev) => {
       const next = [newTask, ...prev];
       saveToLocal(next);
       return next;
     });
 
-    // Persist to Supabase
     try {
       const created = await createTask(taskData);
       if (created && created.id) {
-        // Ensure local resolved multi-assignees stay intact if DB column migration hasn't run yet
         const mergedCreated: Task = {
           ...created,
           assigned_to_ids:
@@ -254,14 +250,13 @@ export const KanbanBoard: React.FC = () => {
           saveToLocal(finalized);
           return finalized;
         });
-        toast.success("Task Created", `"${created.title}" saved to database`);
+        toast.success("Task created", `"${created.title}" saved`);
         setSyncNotice(null);
       }
     } catch (err: any) {
       const errMsg = err?.message || "Unknown error";
-      console.error("Supabase save error (kept in browser storage):", errMsg);
-      toast.error("Database Save Error", errMsg);
-      setSyncNotice(`Task saved in browser memory! (Supabase notice: ${errMsg})`);
+      toast.error("Database save error", errMsg);
+      setSyncNotice(`Task saved locally (${errMsg})`);
     }
   };
 
@@ -269,9 +264,7 @@ export const KanbanBoard: React.FC = () => {
     const matchesQuery =
       t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesMember = selectedMember
-      ? getTaskAssigneeIds(t).includes(selectedMember)
-      : true;
+    const matchesMember = selectedMember ? getTaskAssigneeIds(t).includes(selectedMember) : true;
     return matchesQuery && matchesMember;
   });
 
@@ -282,160 +275,136 @@ export const KanbanBoard: React.FC = () => {
   const completionRate = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
-      {/* Notice Banner if offline or database unseeded */}
+    <div className="space-y-6">
       {syncNotice && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50/90 dark:bg-pastel-peach-500/15 px-4 py-2.5 text-xs text-slate-700 dark:text-pastel-peach-200 shadow-soft-sm transition-all duration-300">
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-pastel-peach-200 dark:bg-pastel-peach-500/30 text-pastel-peach-500 dark:text-pastel-peach-200 font-bold text-[10px]">!</span>
-            <span>{syncNotice}</span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pastel-peach-border bg-pastel-peach-bg px-4 py-2.5 text-xs text-pastel-peach-ink">
+          <span>{syncNotice}</span>
           <button
+            type="button"
             onClick={() => setSyncNotice(null)}
-            className="rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-300 hover:bg-pastel-peach-100 dark:hover:bg-pastel-peach-500/20 hover:text-slate-800 dark:hover:text-white"
+            className="rounded px-2 py-0.5 text-[11px] font-medium hover:bg-surface"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Sprint Overview Metrics */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {/* Total Tasks */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-lavender-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm">
-            <KanbanIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Total Work Items</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{totalCount}</p>
-          </div>
-        </div>
-
-        {/* In Progress */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-sky-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-sky-200 dark:border-pastel-sky-400/30 bg-pastel-sky-50 dark:bg-pastel-sky-500/15 text-pastel-sky-500 dark:text-pastel-sky-300 shadow-soft-sm">
-            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">In Active Flow</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{inProgressCount}</p>
-          </div>
-        </div>
-
-        {/* Under Review */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-peach-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-peach-200 dark:border-pastel-peach-400/30 bg-pastel-peach-50 dark:bg-pastel-peach-500/15 text-pastel-peach-500 dark:text-pastel-peach-300 shadow-soft-sm">
-            <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Editorial Review</p>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{reviewCount}</p>
-          </div>
-        </div>
-
-        {/* Completed Rate */}
-        <div className="flex items-center gap-3 rounded-lg border border-pastel-mint-200/90 dark:border-carbon-800 bg-white dark:bg-carbon-900 p-3 sm:p-4 shadow-soft-sm transition-all duration-300 md:hover:scale-[1.02] hover:shadow-lg">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 text-pastel-mint-500 dark:text-pastel-mint-300 shadow-soft-sm">
-            <CheckCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-1">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-carbon-500 truncate">Delivered</p>
-              <span className="rounded-md border border-pastel-mint-200 dark:border-pastel-mint-400/30 bg-pastel-mint-50 dark:bg-pastel-mint-500/15 px-1.5 py-0.5 text-[10px] font-bold text-pastel-mint-500 dark:text-pastel-mint-300">{completionRate}%</span>
-            </div>
-            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-carbon-100">{doneCount}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Top action & filter bar */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-carbon-100">
-            Sprint & Delivery Board
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-carbon-400">
-            <span className="hidden md:inline">Drag and drop tasks across stages or use quick advancement controls</span>
-            <span className="md:hidden">Filter by stage or use the arrow buttons on any card to advance tasks</span>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Tasks &amp; Deliverables
+          </h1>
+          <p className="mt-1 text-xs text-ink-2">
+            Track sprint items across stages, switch to list view, or open the drawer to add a deliverable.
           </p>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          {/* Search box with strict soft square */}
-          <div className="relative w-full sm:w-56">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
-            <input
-              type="text"
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 pl-8 pr-3 text-base sm:text-xs text-slate-700 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-            />
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {/* Member select */}
-            <select
-              value={selectedMember}
-              onChange={(e) => setSelectedMember(e.target.value)}
-              className="h-9 flex-1 sm:flex-none rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3 text-base sm:text-xs font-medium text-slate-700 dark:text-carbon-200 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
-            >
-              <option value="">All Team Members</option>
-              {teamMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Create Task Button: STRICT soft square (no rounded-full) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-hairline bg-surface p-0.5 text-xs">
             <button
-              onClick={() => setIsModalOpen(true)}
-              className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 px-3.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-soft-md active:scale-95"
+              type="button"
+              onClick={() => setViewMode("board")}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
+                viewMode === "board"
+                  ? "bg-surface-elevated text-ink"
+                  : "text-ink-muted hover:text-ink"
+              }`}
             >
-              <Plus className="h-4 w-4" />
-              <span>New Task</span>
+              <KanbanIcon className="h-3.5 w-3.5" />
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
+                viewMode === "list"
+                  ? "bg-surface-elevated text-ink"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              <span>List</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="nf-btn-primary"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New task</span>
+          </button>
         </div>
       </div>
 
-      {/* Loading Skeleton */}
-      {isLoading ? (
-        <KanbanSkeleton />
-      ) : tasks.length === 0 ? (
-        <EmptyState
-          icon={KanbanIcon}
-          title="Sprint delivery board is empty"
-          description="Your team workspace has no active tasks. Create a new task to organize your sprints, set priorities, and assign deliverables."
-          actionLabel="Create First Task"
-          onAction={() => setIsModalOpen(true)}
-          accent="lavender"
-        />
-      ) : filteredTasks.length === 0 ? (
-        <EmptyState
-          icon={Search}
-          title="No matching tasks found"
-          description={`No tasks match "${searchQuery}" or the selected assignee. Try adjusting or resetting your filter criteria.`}
-          actionLabel="Reset Search & Filters"
-          onAction={() => {
-            setSearchQuery("");
-            setSelectedMember("");
-          }}
-          accent="lavender"
-        />
-      ) : (
-        <div className="space-y-4">
-          {/* Mobile Stage Switcher Pills */}
-          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      {/* Hairline Telemetry Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 sm:divide-x divide-hairline">
+        <div className="py-3.5 pr-4">
+          <p className="text-xs text-ink-muted">Total Deliverables</p>
+          <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
+            {totalCount}
+          </p>
+        </div>
+        <div className="py-3.5 sm:px-5">
+          <p className="text-xs text-ink-muted">In Active Flow</p>
+          <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-pastel-sky-ink">
+            {inProgressCount}
+          </p>
+        </div>
+        <div className="py-3.5 lg:px-5">
+          <p className="text-xs text-ink-muted">In Review</p>
+          <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-pastel-peach-ink">
+            {reviewCount}
+          </p>
+        </div>
+        <div className="py-3.5 pl-4 lg:pl-5">
+          <p className="text-xs text-ink-muted">Completed</p>
+          <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-pastel-mint-ink">
+            {doneCount} <span className="text-xs text-ink-muted">({completionRate}%)</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
+            <input
+              type="text"
+              placeholder="Search deliverables…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="nf-input pl-9"
+            />
+          </div>
+
+          <select
+            aria-label="Filter by team member"
+            value={selectedMember}
+            onChange={(e) => setSelectedMember(e.target.value)}
+            className="nf-input sm:w-48"
+          >
+            <option value="">All assignees</option>
+            {teamMembers.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {viewMode === "board" && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:hidden">
             <button
               type="button"
               onClick={() => setMobileStage("all")}
-              className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
                 mobileStage === "all"
-                  ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 shadow-soft-sm"
-                  : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
+                  ? "border-pastel-lavender-border bg-pastel-lavender-bg text-pastel-lavender-ink"
+                  : "border-hairline bg-surface-elevated text-ink-2"
               }`}
             >
               All ({filteredTasks.length})
@@ -444,13 +413,13 @@ export const KanbanBoard: React.FC = () => {
               const count = filteredTasks.filter((t) => t.status === col.id).length;
               return (
                 <button
-                  type="button"
                   key={col.id}
+                  type="button"
                   onClick={() => setMobileStage(col.id)}
-                  className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
                     mobileStage === col.id
-                      ? "border-pastel-lavender-400 bg-pastel-lavender-50 dark:bg-pastel-lavender-500/20 text-pastel-lavender-600 dark:text-pastel-lavender-200 shadow-soft-sm"
-                      : "border-slate-200 dark:border-carbon-800 bg-white dark:bg-carbon-900 text-slate-600 dark:text-carbon-300"
+                      ? col.countStyle
+                      : "border-hairline bg-surface-elevated text-ink-2"
                   }`}
                 >
                   {col.title} ({count})
@@ -458,78 +427,149 @@ export const KanbanBoard: React.FC = () => {
               );
             })}
           </div>
+        )}
+      </div>
 
-          {/* Kanban 4-Column Layout with Native Drag & Drop */}
-          <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {initialColumns.map((col) => {
-              const colTasks = filteredTasks.filter((t) => t.status === col.id);
-              const isOver = dragOverColumn === col.id;
-              const isHiddenOnMobile = mobileStage !== "all" && mobileStage !== col.id;
+      {/* Content */}
+      {isLoading ? (
+        <KanbanSkeleton />
+      ) : tasks.length === 0 ? (
+        <EmptyState
+          icon={KanbanIcon}
+          title="No deliverables queued"
+          description="Create your first team task to start tracking progress."
+          actionLabel="New task"
+          onAction={() => setIsModalOpen(true)}
+          accent="lavender"
+        />
+      ) : viewMode === "list" ? (
+        <div className="overflow-x-auto">
+          <table className="nf-table">
+            <thead>
+              <tr>
+                <th>Deliverable</th>
+                <th>Priority</th>
+                <th>Assignees</th>
+                <th>Due date</th>
+                <th>Stage</th>
+                <th className="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredTasks.map((task) => {
+                const assignees = getTaskAssignees(task, teamMembers);
+                return (
+                  <tr key={task.id}>
+                    <td className="max-w-sm">
+                      <p className="font-medium text-ink">{task.title}</p>
+                      {task.description && (
+                        <p className="text-[11px] text-ink-muted truncate">{task.description}</p>
+                      )}
+                    </td>
+                    <td>
+                      <span className="capitalize text-xs text-ink-2">{task.priority}</span>
+                    </td>
+                    <td className="text-ink-2">
+                      {assignees.length === 0
+                        ? "Unassigned"
+                        : assignees.map((m) => m.name).join(", ")}
+                    </td>
+                    <td className="font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                      {task.due_date ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(task.due_date).toLocaleDateString()}
+                        </span>
+                      ) : (
+                        "None"
+                      )}
+                    </td>
+                    <td>
+                      <select
+                        aria-label={`Change stage for ${task.title}`}
+                        value={task.status}
+                        onChange={(e) =>
+                          handleStatusChange(task.id, e.target.value as TaskStatus)
+                        }
+                        className="rounded-md border border-hairline bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink focus:border-[var(--focus-ring)] focus:outline-none"
+                      >
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="review">Review</option>
+                        <option value="done">Done</option>
+                      </select>
+                    </td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(task.id)}
+                        aria-label={`Delete ${task.title}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-pastel-rose-bg hover:text-pastel-rose-ink"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 items-start">
+          {initialColumns
+            .filter((col) => mobileStage === "all" || col.id === mobileStage)
+            .map((column) => {
+              const colTasks = filteredTasks.filter((t) => t.status === column.id);
+              const isOver = dragOverColumn === column.id;
 
               return (
                 <div
-                  key={col.id}
-                  onDragOver={(e) => handleDragOver(e, col.id)}
+                  key={column.id}
+                  onDragOver={(e) => handleDragOver(e, column.id)}
                   onDragLeave={handleDragLeave}
-                  onDrop={(e) => handleDrop(e, col.id)}
-                  className={`${isHiddenOnMobile ? "hidden md:flex" : "flex"} flex-col rounded-lg border p-3.5 sm:p-4 transition-all duration-300 ${col.border} ${col.bg} ${
-                    isOver ? "border-pastel-lavender-400 bg-pastel-lavender-100/50 dark:bg-pastel-lavender-500/15 shadow-soft-md scale-[1.01]" : ""
+                  onDrop={(e) => handleDrop(e, column.id)}
+                  className={`flex flex-col rounded-xl border transition-colors min-h-[260px] md:min-h-[480px] p-3 ${
+                    isOver
+                      ? "border-[var(--focus-ring)] bg-pastel-lavender-bg"
+                      : "border-hairline bg-surface"
                   }`}
                 >
-                  {/* Column Header */}
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/60 dark:border-carbon-800">
+                  <div className="flex items-center justify-between pb-3 mb-2 border-b border-hairline">
                     <div className="flex items-center gap-2">
-                      <span className={`h-2.5 w-2.5 rounded-sm bg-current ${col.color}`} />
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-carbon-200">
-                        {col.title}
-                      </h3>
+                      <span className={`h-2 w-2 rounded-full ${column.dot}`} />
+                      <h2 className="text-xs font-semibold text-ink">{column.title}</h2>
                     </div>
-
-                    {/* Soft square counter badge: rounded-md */}
-                    <span className="flex h-5 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2 text-[11px] font-semibold text-slate-600 dark:text-carbon-300 shadow-soft-sm">
+                    <span className={`nf-badge tabular-nums ${column.countStyle}`}>
                       {colTasks.length}
                     </span>
                   </div>
 
-                  {/* Column Task Cards */}
-                  <div className="flex flex-col gap-3 min-h-[150px] md:min-h-[350px]">
-                    {colTasks.map((task) => (
-                      <TaskCard
-                        key={task.id}
-                        task={task}
-                        teamMembers={teamMembers}
-                        onStatusChange={handleStatusChange}
-                        onAssigneesChange={handleAssigneesChange}
-                        onDelete={handleDelete}
-                        onDragStart={handleDragStart}
-                      />
-                    ))}
-
-                    {colTasks.length === 0 && (
-                      <div className="flex flex-1 flex-col items-center justify-center rounded-md border border-dashed border-slate-200/90 dark:border-carbon-800 bg-white/40 dark:bg-carbon-950/40 p-6 text-center">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white dark:bg-carbon-900 border border-slate-200 dark:border-carbon-700 text-slate-400 dark:text-carbon-500 shadow-soft-sm mb-2">
-                          <KanbanIcon className="h-4 w-4" />
-                        </div>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-carbon-200">No {col.title} tasks</span>
-                        <span className="mt-0.5 text-[11px] text-slate-400 dark:text-carbon-500">Drag items here or add new</span>
-                        <button
-                          onClick={() => setIsModalOpen(true)}
-                          className="mt-3 flex items-center gap-1 rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-carbon-300 transition-all duration-300 hover:scale-[1.02] hover:border-pastel-lavender-300 hover:bg-pastel-lavender-50 dark:hover:bg-pastel-lavender-500/20 hover:text-pastel-lavender-500 dark:hover:text-pastel-lavender-300 shadow-soft-sm"
-                        >
-                          <Plus className="h-3 w-3" />
-                          <span>Add Task</span>
-                        </button>
+                  <div className="flex-1 space-y-2.5">
+                    {colTasks.length === 0 ? (
+                      <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-hairline text-xs text-ink-muted">
+                        Drop tasks here
                       </div>
+                    ) : (
+                      colTasks.map((task) => (
+                        <TaskCard
+                          key={task.id}
+                          task={task}
+                          teamMembers={teamMembers}
+                          onStatusChange={handleStatusChange}
+                          onAssigneesChange={handleAssigneesChange}
+                          onDelete={handleDelete}
+                          onDragStart={handleDragStart}
+                        />
+                      ))
                     )}
                   </div>
                 </div>
               );
             })}
-          </div>
         </div>
       )}
 
-      {/* Task Creation Modal */}
       <CreateTaskModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

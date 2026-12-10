@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import {
-  Sparkles,
   Mail,
   Lock,
   ArrowRight,
-  Shield,
   AlertCircle,
   LockKeyhole,
   Eye,
@@ -45,10 +43,14 @@ export default function LoginPage() {
       router.push("/dashboard");
     } catch (err: any) {
       const msg = err?.message || "Authentication failed";
-      if (msg.includes("auth/invalid-credential") || msg.includes("auth/user-not-found") || msg.includes("auth/wrong-password")) {
-        setError("Invalid credentials. Please verify your agency email and password.");
+      if (
+        msg.includes("auth/invalid-credential") ||
+        msg.includes("auth/user-not-found") ||
+        msg.includes("auth/wrong-password")
+      ) {
+        setError("Invalid credentials. Verify your agency email and password.");
       } else if (msg.includes("auth/too-many-requests")) {
-        setError("Too many failed attempts. Please try again in a few minutes.");
+        setError("Too many failed attempts. Wait a few minutes before retrying.");
       } else {
         setError(msg);
       }
@@ -65,7 +67,7 @@ export default function LoginPage() {
       router.push("/dashboard");
     } catch (err: any) {
       if (!err?.message?.includes("auth/popup-closed-by-user")) {
-        setError(err?.message || "Google sign in was unsuccessful");
+        setError(err?.message || "Google sign-in was unsuccessful");
       }
     } finally {
       setSubmitting(false);
@@ -73,62 +75,71 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden bg-gradient-to-br from-pastel-lavender-50 via-[#FAF9FD] to-pastel-mint-50/40 dark:from-carbon-950 dark:via-carbon-950 dark:to-carbon-900 p-4 transition-colors duration-200">
-      {/* Dark Mode Toggle (Strict icon button, no emojis) */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="fixed top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 dark:border-carbon-700 bg-white/90 dark:bg-carbon-900/90 text-slate-600 dark:text-amber-300 shadow-soft-sm backdrop-blur-md transition-all hover:bg-white dark:hover:bg-carbon-800 active:scale-95"
-      >
-        {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
+    <div className="relative flex min-h-[100dvh] w-full flex-col justify-between bg-canvas px-4 py-6 sm:px-8">
+      {/* Top minimal utility bar */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-hairline bg-white">
+            <img
+              src="/logo.jpeg"
+              alt="NexusForge Agency"
+              width={28}
+              height={28}
+              className="h-full w-full object-contain p-0.5"
+            />
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-ink">
+            NexusForge
+          </span>
+        </div>
 
-      {/* Background soft ambient pastel shapes */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden opacity-60 dark:opacity-25">
-        <div className="h-[400px] w-[500px] rounded-lg bg-pastel-lavender-100/50 dark:bg-pastel-lavender-500/20 blur-3xl" />
-        <div className="h-[300px] w-[400px] rounded-lg bg-pastel-mint-100/40 dark:bg-pastel-mint-500/20 blur-3xl" />
-      </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to pastel light mode" : "Switch to dark mode"}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-surface-elevated text-ink-2 transition-colors hover:border-hairline-strong hover:text-ink"
+        >
+          {isDark ? <Sun className="h-4 w-4 text-pastel-amber-ink" /> : <Moon className="h-4 w-4" />}
+        </button>
+      </header>
 
-      <div className="relative z-10 w-full max-w-md">
-        {/* Login Card: Strict soft square (rounded-lg) */}
-        <div className="rounded-lg border border-pastel-lavender-200/80 dark:border-carbon-800 bg-white/95 dark:bg-carbon-900/95 p-5 sm:p-8 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:shadow-lg">
-          {/* Agency Badge & Brand */}
+      {/* Main Centered Architectural Auth Sheet */}
+      <main className="mx-auto my-8 w-full max-w-[400px]">
+        <div className="nf-card p-6 sm:p-8">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-pastel-lavender-200 dark:border-pastel-lavender-400/30 bg-pastel-lavender-100 dark:bg-pastel-lavender-500/15 text-pastel-lavender-500 dark:text-pastel-lavender-300 shadow-soft-sm transition-all duration-300 hover:scale-[1.02]">
-              <Sparkles className="h-6 w-6" />
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-hairline bg-white">
+              <img
+                src="/logo.jpeg"
+                alt="NexusForge Agency"
+                width={48}
+                height={48}
+                className="h-full w-full object-contain p-1"
+              />
             </div>
 
-            <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-800 dark:text-carbon-100">
-              NexusForge Agency
+            <h1 className="mt-4 text-lg font-semibold tracking-tight text-ink">
+              Sign in to NexusForge
             </h1>
-            <div className="mt-1 flex items-center gap-1.5 rounded-md border border-slate-200/70 dark:border-carbon-700 bg-slate-50 dark:bg-carbon-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:text-carbon-400">
-              <Shield className="h-3 w-3 text-pastel-lavender-500 dark:text-pastel-lavender-300" />
-              <span>teams.nexusforgeagency.in</span>
-            </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-carbon-400">
-              Sign in with your verified team credentials
+            <p className="mt-1 text-xs text-ink-2">
+              Use your verified agency credentials to access your team hub.
             </p>
           </div>
 
-          {/* Error Message */}
           {error && (
-            <div className="mt-5 flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-xs text-rose-700 dark:text-rose-300">
-              <AlertCircle className="h-4 w-4 shrink-0" />
+            <div className="mt-5 flex items-start gap-2 rounded-lg border border-pastel-rose-border bg-pastel-rose-bg p-3 text-xs text-pastel-rose-ink">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Google OAuth Button: Strict soft square (rounded-md) */}
           <div className="mt-6">
             <button
               onClick={handleGoogleAuth}
               disabled={submitting}
               type="button"
-              className="flex w-full items-center justify-center gap-3 rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-800 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-carbon-100 shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-slate-50 dark:hover:bg-carbon-700/80 hover:shadow-md active:scale-95 disabled:opacity-50"
+              className="nf-btn-secondary w-full min-h-[40px] text-xs font-semibold"
             >
-              <svg className="h-4 w-4" viewBox="0 0 24 24">
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -146,96 +157,90 @@ export default function LoginPage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Continue with Google Workspace</span>
+              <span>Continue with Google</span>
             </button>
           </div>
 
-          <div className="relative my-6">
+          <div className="relative my-5">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200/80 dark:border-carbon-800" />
+              <div className="w-full border-t border-hairline" />
             </div>
-            <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
-              <span className="bg-white dark:bg-carbon-900 px-3 font-medium text-slate-400 dark:text-carbon-500">
-                or sign in with agency email
+            <div className="relative flex justify-center text-[11px]">
+              <span className="bg-surface-elevated px-2.5 text-ink-muted">
+                or email and password
               </span>
             </div>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleEmailAuth} className="space-y-4">
+          <form onSubmit={handleEmailAuth} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
-                Agency Email Address
+              <label htmlFor="login-email" className="mb-1 block text-xs font-medium text-ink-2">
+                Agency email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
+                <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
                 <input
+                  id="login-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@nexusforgeagency.in"
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-3 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                  className="nf-input pl-9"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-carbon-300 mb-1">
+              <label htmlFor="login-password" className="mb-1 block text-xs font-medium text-ink-2">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-carbon-500" />
+                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full rounded-md border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950 pl-9 pr-10 py-2 text-base sm:text-sm text-slate-800 dark:text-carbon-100 placeholder-slate-400 dark:placeholder-carbon-500 transition-all duration-300 focus:border-pastel-lavender-400 focus:outline-none focus:ring-2 focus:ring-pastel-lavender-100 dark:focus:ring-pastel-lavender-500/20"
+                  placeholder="Enter password"
+                  className="nf-input pl-9 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-300 transition-colors"
+                  className="absolute right-2.5 top-2 flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:text-ink"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Submit Button: Strict soft square (rounded-md) */}
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-pastel-lavender-300 dark:border-pastel-lavender-400/50 bg-pastel-lavender-500 py-2.5 text-xs font-semibold text-white shadow-soft-sm transition-all duration-300 hover:scale-[1.02] hover:bg-pastel-lavender-400 hover:shadow-lg active:scale-95 disabled:opacity-50"
+              className="nf-btn-primary w-full min-h-[40px] text-xs font-semibold"
             >
-              <span>{submitting ? "Authenticating..." : "Sign In to Dashboard"}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{submitting ? "Authenticating…" : "Sign in"}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </form>
 
-          {/* Strict Notice: No Public Registration */}
-          <div className="mt-6 flex items-start gap-2 rounded-md border border-slate-200 dark:border-carbon-800 bg-slate-50/80 dark:bg-carbon-800/60 p-3 text-slate-500 dark:text-carbon-400">
-            <LockKeyhole className="h-4 w-4 shrink-0 text-slate-400 dark:text-carbon-500 mt-0.5" />
-            <div className="text-[11px] leading-relaxed">
-              <span className="font-semibold text-slate-700 dark:text-carbon-200">Internal Agency Environment:</span>
-              <br />
-              Public account registration is disabled. Member accounts are provisioned exclusively by the Agency Admin / CTO.
-            </div>
+          <div className="mt-6 flex items-start gap-2 border-t border-hairline pt-4 text-[11px] leading-relaxed text-ink-muted">
+            <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              Internal workspace only. Member accounts are provisioned by Admin.
+            </span>
           </div>
         </div>
+      </main>
 
-        {/* Footer info */}
-        <p className="mt-6 text-center text-xs text-slate-400 dark:text-carbon-500">
-          NexusForge Agency Workspace • Protected by Role-Based Access Control (RBAC)
-        </p>
-      </div>
+      <footer className="mx-auto w-full max-w-5xl text-center text-[11px] text-ink-muted">
+        <span className="font-mono">teams.nexusforgeagency.in</span>
+      </footer>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { TeamManagement } from "@/components/team/TeamManagement";
+import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export const metadata = {
@@ -12,7 +12,7 @@ export default function TeamPage() {
       allowedRoles={["admin", "ceo"]}
       moduleName="Team & Role Governance (CEO / CTO Only)"
     >
-      <TeamManagement />
+      <SettingsWorkspace initialTab="team" />
     </RoleGuard>
   );
 }

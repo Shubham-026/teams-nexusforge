@@ -21,23 +21,20 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType>({} as ToastContextType);
 
-const toastStyles: Record<ToastType, { bg: string; border: string; text: string; icon: any }> = {
+const toastStyles: Record<ToastType, { border: string; iconBox: string; icon: any }> = {
   success: {
-    bg: "bg-pastel-mint-50 dark:bg-carbon-900",
-    border: "border-pastel-mint-200 dark:border-pastel-mint-400/40",
-    text: "text-pastel-mint-500 dark:text-pastel-mint-300",
+    border: "border-[var(--tone-mint-border)]",
+    iconBox: "border-[var(--tone-mint-border)] bg-[var(--tone-mint-bg)] text-[var(--tone-mint-ink)]",
     icon: CheckCircle2,
   },
   error: {
-    bg: "bg-pastel-peach-50 dark:bg-carbon-900",
-    border: "border-pastel-peach-200 dark:border-pastel-peach-400/40",
-    text: "text-pastel-peach-500 dark:text-pastel-peach-300",
+    border: "border-[var(--tone-rose-border)]",
+    iconBox: "border-[var(--tone-rose-border)] bg-[var(--tone-rose-bg)] text-[var(--tone-rose-ink)]",
     icon: AlertCircle,
   },
   info: {
-    bg: "bg-pastel-lavender-50 dark:bg-carbon-900",
-    border: "border-pastel-lavender-200 dark:border-pastel-lavender-400/40",
-    text: "text-pastel-lavender-500 dark:text-pastel-lavender-300",
+    border: "border-[var(--tone-lavender-border)]",
+    iconBox: "border-[var(--tone-lavender-border)] bg-[var(--tone-lavender-bg)] text-[var(--tone-lavender-ink)]",
     icon: Info,
   },
 };
@@ -49,17 +46,19 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback((title: string, message?: string, type: ToastType = "info") => {
-    const id = `toast-${Date.now()}-${Math.random()}`;
-    const newToast: ToastMessage = { id, title, message, type };
+  const addToast = useCallback(
+    (title: string, message?: string, type: ToastType = "info") => {
+      const id = `toast-${Date.now()}-${Math.random()}`;
+      const newToast: ToastMessage = { id, title, message, type };
 
-    setToasts((prev) => [...prev.slice(-3), newToast]); // Keep max 4 toasts
+      setToasts((prev) => [...prev.slice(-3), newToast]);
 
-    // Auto-dismiss after 4 seconds
-    setTimeout(() => {
-      removeToast(id);
-    }, 4000);
-  }, [removeToast]);
+      setTimeout(() => {
+        removeToast(id);
+      }, 4000);
+    },
+    [removeToast]
+  );
 
   const success = useCallback((title: string, msg?: string) => addToast(title, msg, "success"), [addToast]);
   const error = useCallback((title: string, msg?: string) => addToast(title, msg, "error"), [addToast]);
@@ -69,8 +68,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ToastContext.Provider value={{ toast: addToast, success, error, info }}>
       {children}
 
-      {/* Floating Toast Container */}
-      <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none">
+      <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
         {toasts.map((t) => {
           const style = toastStyles[t.type];
           const Icon = style.icon;
@@ -78,22 +76,24 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border ${style.border} ${style.bg} p-3.5 shadow-soft-lg backdrop-blur-md transition-all duration-300 hover:scale-[1.02]`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${style.border} bg-surface-elevated p-3.5 shadow-soft-sm transition-opacity duration-150`}
             >
-              <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${style.border} bg-white dark:bg-carbon-800 ${style.text}`}>
+              <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${style.iconBox}`}>
                 <Icon className="h-3.5 w-3.5" />
               </div>
 
-              <div className="flex-1">
-                <p className="text-xs font-semibold text-slate-800 dark:text-carbon-100">{t.title}</p>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-ink">{t.title}</p>
                 {t.message && (
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-carbon-400 leading-relaxed">{t.message}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-2 leading-relaxed">{t.message}</p>
                 )}
               </div>
 
               <button
+                type="button"
                 onClick={() => removeToast(t.id)}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-slate-400 dark:text-carbon-500 hover:text-slate-600 dark:hover:text-carbon-200 hover:bg-white/60 dark:hover:bg-carbon-800 transition-colors"
+                aria-label="Dismiss notification"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink transition-colors"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -106,4 +106,3 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 export const useToast = () => useContext(ToastContext);
-

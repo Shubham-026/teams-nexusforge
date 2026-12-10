@@ -1,4 +1,4 @@
-import { OutreachEngine } from "@/components/outreach/OutreachEngine";
+import { GrowthWorkspace } from "@/components/growth/GrowthWorkspace";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export const metadata = {
@@ -14,7 +14,7 @@ export default function OutreachPage() {
       allowedRoles={["admin", "ceo", "sales_manager", "lead_manager"]}
       moduleName="AI WhatsApp Outreach Engine"
     >
-      <OutreachEngine />
+      <GrowthWorkspace initialTab="outreach" />
     </RoleGuard>
   );
 }
